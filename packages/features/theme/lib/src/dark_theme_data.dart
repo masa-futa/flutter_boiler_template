@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide AppBarThemeData;
 import 'package:theme/src/color_scheme/dark_color_scheme.dart';
 import 'package:theme/src/theme_data/app_bar_theme_data.dart';
 
