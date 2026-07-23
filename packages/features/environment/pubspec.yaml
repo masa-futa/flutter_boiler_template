@@ -3,7 +3,8 @@ description: "environment Flutter project."
 version: 0.0.1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: '>=3.9.0 <4.0.0'
+resolution: workspace
 
 dependencies:
   envied: ^0.5.4+1
