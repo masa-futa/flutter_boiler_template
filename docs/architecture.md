@@ -2,12 +2,13 @@
 
 ## 結論
 
-`flutter_boiler_template` は以下の2軸で構成する。
+`flutter_boiler_template` は以下の3軸で構成する。
 
 - **`packages/app/*`** = アーキテクチャ別のサンプルアプリ（clean_architecture / mvvm / redux / flux / layer_architecture / feature）
 - **`packages/features/*`** = アーキテクチャに依存しない再利用可能な部品ライブラリ
+- **`packages/shared/*`** = 状態管理・ロジックを持たない、依存の少ない共有定数・ユーティリティ
 
-`app` は「型」を示すためのショーケース、`features` は複数の `app` から使い回せる資産。features を育てるほど、新しいアーキテクチャサンプルを追加するコストが下がる、という関係にする。
+`app` は「型」を示すためのショーケース、`features` は複数の `app` から使い回せる資産、`shared` は `features` 同士・`app` 同士でも重複させたくない生の値（文字列定数など）を1箇所にまとめる場所。features を育てるほど、新しいアーキテクチャサンプルを追加するコストが下がる、という関係にする。
 
 ## なぜこの構成か
 
@@ -45,6 +46,9 @@ packages/
     ui_kit/                   # 汎用Widget(ボタン・カード・エラー表示など)
     todo/                     # Todoドメイン単位のWidget・ロジック
 
+  shared/                     # 状態管理・ロジックを持たない共有定数・ユーティリティ
+    constants/                 # 例: Widget Previewのgroup名(PreviewGroup)
+
   server/
     sample/
       sample_client/
@@ -57,24 +61,25 @@ packages/
 
 # 責務分離
 
-| | `packages/app/*` | `packages/features/*` |
-|---|---|---|
-| 役割 | 特定アーキテクチャの「型」を示すショーケース | アーキテクチャに依存しない部品・機能の提供 |
-| やってよいこと | 状態管理の実装（Riverpod/Redux/Bloc等、アーキテクチャ固有のもの）、画面の組み立て、featuresの呼び出し | 見た目の実装、featureに閉じたロジック・状態管理、他のfeaturesへの依存 |
-| やってはいけないこと | featuresに置くべき汎用UI・ドメインWidgetの再実装 | 特定の`app`や特定アーキテクチャへの依存、`app`の呼び出し |
+| | `packages/app/*` | `packages/features/*` | `packages/shared/*` |
+|---|---|---|---|
+| 役割 | 特定アーキテクチャの「型」を示すショーケース | アーキテクチャに依存しない部品・機能の提供 | features/app 間で重複させたくない定数・ユーティリティの提供 |
+| やってよいこと | 状態管理の実装（Riverpod/Redux/Bloc等、アーキテクチャ固有のもの）、画面の組み立て、featuresの呼び出し | 見た目の実装、featureに閉じたロジック・状態管理、他のfeaturesへの依存 | サードパーティ依存のない定数・純粋関数の提供 |
+| やってはいけないこと | featuresに置くべき汎用UI・ドメインWidgetの再実装 | 特定の`app`や特定アーキテクチャへの依存、`app`の呼び出し | 状態管理・ロジックの実装、`features`/`app`への依存 |
 
 ---
 
 # 依存ルール
 
 ```
-packages/app/*  ──depends on──>  packages/features/*
-packages/features/*  ──depends on──>  packages/features/*  (相互依存OK)
-packages/features/*  ──depends on──>  packages/app/*        禁止
+packages/app/*       ──depends on──>  packages/features/*, packages/shared/*
+packages/features/*  ──depends on──>  packages/features/*  (相互依存OK), packages/shared/*
+packages/shared/*     ──depends on──>  (何にも依存しない)
 ```
 
-- `app` → `features` の一方向のみ。逆方向の依存は禁止
+- `app` → `features` → `shared` の一方向のみ。逆方向の依存は禁止
 - `features` 同士の依存は許可（例: `todo` が `ui_kit` や `theme` に依存する）
+- `shared` は他のどの層にも依存しない（依存すると循環や責務の逆転が起きるため）
 - `app` 側に残るのは「アーキテクチャ固有の状態管理・画面遷移・featuresの組み立て」のみ
 
 ## features内の状態管理方針
@@ -103,6 +108,13 @@ feature は「Widgetだけ」に閉じた存在ではなく、必要であれば
    - ドメイン単位パッケージ: ドメイン名そのもの（例: `todo`）
 4. ルートで `fvm flutter pub get` → `fvm dart run melos bootstrap` を実行して解決できることを確認する
 5. 見た目に閉じるか・ロジックを持つかで「features内の状態管理方針」に沿って実装する
+
+# 新しい `shared` パッケージを追加する手順
+
+`shared` は「features/app間で重複させたくない値・ロジックゼロの純粋な定数」専用（状態管理・Widgetは置かない。それらは `features` へ）。手順は `features` パッケージの追加手順と同様（バレルファイル・`test/`・`README.md`・`workspace:` への追記）だが、以下の点が異なる:
+
+- 他パッケージへの依存は持たせない（`flutter: sdk: flutter` のみは可）
+- 既存に近い定数がないか必ず確認し、無ければ `packages/shared/constants` のような既存パッケージにファイルを追加する形を優先する（新規パッケージを都度作らない）
 
 # 新しいアーキテクチャサンプルを `packages/app` に追加する手順
 
@@ -139,11 +151,14 @@ fvm flutter widget-preview start
 - `@Preview` が付けられるのは「トップレベル関数／staticメソッド／必須引数なしのpublic Widgetコンストラクタ」のみ
   - 必須引数を持つWidget（例: `todo`一覧行のようにデータを要求するもの）は、直接アノテーションできないため、**サンプルデータを渡すトップレベルのラッパー関数**を用意し、そちらに `@Preview` を付ける
     ```dart
-    @Preview(name: 'TodoTile - 未完了')
+    // features/todo 実装時のイメージ。実装前に PreviewGroup.todo を追加すること
+    @Preview(name: 'TodoTile - 未完了', group: PreviewGroup.todo)
     Widget todoTilePreview() => TodoTile(todo: sampleTodo);
     ```
 - ファイル配置: プレビュー関数はWidget本体のファイルに追記するのではなく、`lib/src/<widget>/` 配下に `<widget_name>_preview.dart` として隣接配置する（本体コードとプレビュー専用コードを分離し、本体ファイルの見通しを保つ）
-- `group` パラメータでfeatureパッケージ単位（例: `group: 'ui_kit'`, `group: 'todo'`）にグルーピングする
+- `group` パラメータは生文字列を書かず、`packages/shared/constants` の [`PreviewGroup`](../packages/shared/constants/lib/src/preview_group.dart) を使う（例: `group: PreviewGroup.uiKit`）
+  - 生文字列だとパッケージ間でのタイポ・重複に気付けない（例: `'ui_kit'` と `'uiKit'` が別グループとして扱われてしまう）ため、必ず `PreviewGroup` に定数を追加してから使う
+  - 新しい features パッケージにプレビューを追加する場合は、`PreviewGroup` に対応する定数を1つ追加し、`values` リストにも追加する（`packages/shared/constants/test/preview_group_test.dart` が重複を検知する）
 - 制約
   - `dart:io` / `dart:ffi` ・ネイティブプラグインに依存する実装はプレビュー不可（そもそも `features/ui_kit` は状態管理ライブラリにも依存させない方針なので、通常は抵触しない）
   - コールバック引数は public かつ constant にする
