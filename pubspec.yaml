@@ -32,6 +32,7 @@ workspace:
   - packages/features/slang
   - packages/features/theme
   - packages/features/ui_kit
+  - packages/shared/constants
   - packages/server/sample/sample_client
   - packages/server/sample/sample_server
 
