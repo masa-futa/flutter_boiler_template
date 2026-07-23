@@ -114,6 +114,43 @@ feature は「Widgetだけ」に閉じた存在ではなく、必要であれば
 
 ---
 
+# Widget Preview 運用ルール
+
+Flutter標準の Widget Previewer（`@Preview`アノテーション、Flutter 3.35+でstable channel導入・現在もexperimental）を使い、アプリ全体を起動せずにChrome上でWidget単体の見た目を確認できるようにする。`packages/features/*` の公開Widgetが主な対象。
+
+## 起動方法
+
+```
+fvm flutter widget-preview start
+```
+
+ワークスペースルートで実行する。pub workspace（#1で移行済み）のおかげで、`packages/app/*` と `packages/features/*` を横断して1つのプレビュー環境に表示できる（Widget Previewerはmonorepo全体ではなく「単一のpub workspace」単位で対応するため、pub workspace化していることが前提）。
+
+> **既知の制約: リポジトリパスは英数字のみにすること。**
+> `flutter widget-preview start` / `flutter analyze` は内部でLSPベースのanalysis serverを使う。リポジトリのパスに日本語などの非ASCII文字（例: `00_開発`のようなディレクトリ名）が含まれていると、LSP通信の`Content-Length`計算が壊れて `FormatException: Unexpected end of input` でクラッシュする（Flutter/Dart SDK側の既知の類の不具合と見られる。`dart analyze`はLSPを使わないため影響を受けない）。リポジトリは英数字のみのパスにcloneして使うこと。
+
+## 何にプレビューを付けるか
+
+- `packages/features/*` の**公開Widget**（バレルファイルからexportされているもの）を優先的に対象にする
+- `packages/app/*` 側（画面全体・状態管理を伴う実装）には基本的に付けない
+
+## 書き方のルール
+
+- `@Preview` が付けられるのは「トップレベル関数／staticメソッド／必須引数なしのpublic Widgetコンストラクタ」のみ
+  - 必須引数を持つWidget（例: `todo`一覧行のようにデータを要求するもの）は、直接アノテーションできないため、**サンプルデータを渡すトップレベルのラッパー関数**を用意し、そちらに `@Preview` を付ける
+    ```dart
+    @Preview(name: 'TodoTile - 未完了')
+    Widget todoTilePreview() => TodoTile(todo: sampleTodo);
+    ```
+- ファイル配置: プレビュー関数はWidget本体のファイルに追記するのではなく、`lib/src/<widget>/` 配下に `<widget_name>_preview.dart` として隣接配置する（本体コードとプレビュー専用コードを分離し、本体ファイルの見通しを保つ）
+- `group` パラメータでfeatureパッケージ単位（例: `group: 'ui_kit'`, `group: 'todo'`）にグルーピングする
+- 制約
+  - `dart:io` / `dart:ffi` ・ネイティブプラグインに依存する実装はプレビュー不可（そもそも `features/ui_kit` は状態管理ライブラリにも依存させない方針なので、通常は抵触しない）
+  - コールバック引数は public かつ constant にする
+  - サイズが不定なWidgetは `size` パラメータで明示的に制約する
+
+---
+
 # テスト方針・patrol関連ドキュメント
 
 準備中。Issue #6（テスト方針）・#7（patrol導入）・#8（patrol_mcp導入）完了後に、このセクションから各ドキュメントへリンクする。
@@ -124,5 +161,6 @@ feature は「Widgetだけ」に閉じた存在ではなく、必要であれば
 
 - [Dart Pub workspaces](https://dart.dev/tools/pub/workspaces)
 - [Melos migrations guide](https://melos.invertase.dev/guides/migrations)
+- [Flutter Widget Previewer](https://docs.flutter.dev/tools/widget-previewer)
 - [Patrol](https://patrol.leancode.co/)
 - [Patrol MCP](https://patrol.leancode.co/documentation/other/patrol-mcp)
