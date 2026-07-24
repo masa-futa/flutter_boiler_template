@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 class TodoDetailView extends StatelessWidget {
@@ -21,17 +22,17 @@ class TodoDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeader(text: 'タイトル'),
-          const SizedBox(height: 8),
+          const Gap(8),
           BodyText(text: title),
           const AppDivider(),
-          const SizedBox(height: 16),
+          const Gap(16),
           const SectionHeader(text: 'メッセージ'),
-          const SizedBox(height: 8),
+          const Gap(8),
           BodyText(text: message),
           const AppDivider(),
-          const SizedBox(height: 16),
+          const Gap(16),
           const SectionHeader(text: '完了有無'),
-          const SizedBox(height: 8),
+          const Gap(8),
           BodyText(text: isDone ? '完了' : '未完了'),
         ],
       ),

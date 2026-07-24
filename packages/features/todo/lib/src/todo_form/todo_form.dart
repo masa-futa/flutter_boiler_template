@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 class TodoForm extends StatelessWidget {
@@ -23,16 +24,16 @@ class TodoForm extends StatelessWidget {
           hintText: 'タイトルを記載',
           onChanged: onTitleChanged,
         ),
-        const SizedBox(height: 16),
+        const Gap(16),
         AppTextField(
           hintText: 'メッセージを記載',
           onChanged: onMessageChanged,
         ),
         if (hasError) ...{
-          const SizedBox(height: 12),
+          const Gap(12),
           const ErrorView(message: 'エラーが発生しました。'),
         },
-        const SizedBox(height: 32),
+        const Gap(32),
         ElevatedButton(
           onPressed: onSubmit,
           style: ElevatedButton.styleFrom(minimumSize: const Size(80, 40)),
