@@ -4,7 +4,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mvvm/screen/add_todo/add_todo_screen.dart';
 import 'package:mvvm/screen/todo_detail/todo_detail_screen.dart';
 import 'package:mvvm/util/router/app_router.dart';
-import 'package:mvvm/view_model/home/home_view_model.dart';
+import 'package:todo/todo.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 class HomeScreen extends HookConsumerWidget {
   const HomeScreen({super.key});
@@ -23,7 +24,7 @@ class HomeScreen extends HookConsumerWidget {
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _FloatingButton(
+          AppCircleIconButton(
             onTap: () async {
               isShowDeleteButton.value = !isShowDeleteButton.value;
             },
@@ -32,44 +33,18 @@ class HomeScreen extends HookConsumerWidget {
                 : const Icon(Icons.filter_alt_off),
           ),
           const SizedBox(height: 16),
-          _FloatingButton(
+          AppCircleIconButton(
             onTap: () async {
               await AppRouter.push(context, AddTodoScreen.name);
-              ref.invalidate(homeViewModelProvider);
+              ref.invalidate(todoListProvider);
             },
             icon: const Icon(Icons.add),
           )
         ],
       ),
-      body: switch (ref.watch(homeViewModelProvider)) {
-        AsyncError(:final error) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Error',
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    error.toString(),
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        AsyncData(:final value) => value.todos.isEmpty
+      body: switch (ref.watch(todoListProvider)) {
+        AsyncError(:final error) => ErrorView(message: error.toString()),
+        AsyncData(:final value) => value.isEmpty
             ? const Center(child: Text('There is no todo list'))
             : Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -79,19 +54,28 @@ class HomeScreen extends HookConsumerWidget {
                       ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         shrinkWrap: true,
-                        itemBuilder: (context, index) => _TodoTile(
-                          todo: value.todos[index],
+                        itemBuilder: (context, index) => TodoListTile(
+                          todo: value[index],
                           isShowDeleteButton: isShowDeleteButton.value,
                           onChanged: (isChanged) {
-                            ref
-                                .watch(homeViewModelProvider.notifier)
-                                .changedTodo(
-                                  id: value.todos[index].id!,
+                            ref.read(todoListProvider.notifier).changedTodo(
+                                  id: value[index].id!,
                                   isDeleted: isChanged,
                                 );
                           },
+                          onTap: () {
+                            AppRouter.push(
+                              context,
+                              TodoDetailScreen.name,
+                              {
+                                'title': value[index].title,
+                                'message': value[index].message,
+                                'isDone': '${value[index].done}',
+                              },
+                            );
+                          },
                         ),
-                        itemCount: value.todos.length,
+                        itemCount: value.length,
                       ),
                       if (isShowDeleteButton.value)
                         Row(
@@ -99,9 +83,7 @@ class HomeScreen extends HookConsumerWidget {
                           children: [
                             ElevatedButton(
                               onPressed: () {
-                                ref
-                                    .watch(homeViewModelProvider.notifier)
-                                    .deleteTodo();
+                                ref.read(todoListProvider.notifier).deleteTodo();
                               },
                               child: const Text('削除'),
                             ),
@@ -111,91 +93,8 @@ class HomeScreen extends HookConsumerWidget {
                   ),
                 ),
               ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const LoadingView(),
       },
-    );
-  }
-}
-
-class _TodoTile extends StatelessWidget {
-  const _TodoTile({
-    required this.todo,
-    required this.isShowDeleteButton,
-    required this.onChanged,
-  });
-
-  final TodoViewState todo;
-  final bool isShowDeleteButton;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: () {
-            AppRouter.push(
-              context,
-              TodoDetailScreen.name,
-              {
-                'title': todo.title,
-                'message': todo.message,
-                'isDone': '${todo.done}',
-              },
-            );
-          },
-          child: ListTile(
-            title: Text(todo.title),
-            subtitle: Text(todo.message),
-            trailing: todo.done ? const Icon(Icons.done) : null,
-            leading: isShowDeleteButton
-                ? Checkbox(
-                    value: todo.isDeleted,
-                    onChanged: (value) => onChanged(value ?? todo.isDeleted),
-                  )
-                : null,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FloatingButton extends StatelessWidget {
-  const _FloatingButton({
-    required this.icon,
-    required this.onTap,
-  });
-
-  final Widget icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 60,
-      width: 60,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onInverseSurface,
-        shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(100),
-          onTap: onTap,
-          child: icon,
-        ),
-      ),
     );
   }
 }
