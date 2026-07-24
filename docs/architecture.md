@@ -122,11 +122,12 @@ feature は「Widgetだけ」に閉じた存在ではなく、必要であれば
 
 # 新しいアーキテクチャサンプルを `packages/app` に追加する手順
 
-1. `packages/app/<name>/` に対象アーキテクチャの作法でTodoアプリ相当を実装する（状態管理の実装方法はアーキテクチャごとに異なってよい）
-2. `features/ui_kit` `features/todo` など、既存featuresへの依存を追加し、UI部品を再実装しない
-3. ルート `pubspec.yaml` の `workspace:` に追記する（features追加時と同様）
-4. `pubspec.yaml` の `environment.sdk` / `resolution: workspace` を既存の `app/*` パッケージに揃える
-5. デフォルトの `test/widget_test.dart` を、実装内容に対応する意味のあるテストに置き換える
+1. `flutter create --platforms=ios,android packages/app/<name>` のように、**対応プラットフォームをiOS/Androidのみに絞って**作成する（本プロジェクトで実際に使うのはiOS/Androidのみのため。後から絞る場合は不要な `linux/` `macos/` `web/` `windows/` ディレクトリと、`.metadata` の `migration.platforms` 内の対応エントリを削除する）
+2. 対象アーキテクチャの作法でTodoアプリ相当を実装する（状態管理の実装方法はアーキテクチャごとに異なってよい）
+3. `features/ui_kit` `features/todo` など、既存featuresへの依存を追加し、UI部品を再実装しない
+4. ルート `pubspec.yaml` の `workspace:` に追記する（features追加時と同様）
+5. `pubspec.yaml` の `environment.sdk` / `resolution: workspace` を既存の `app/*` パッケージに揃える
+6. デフォルトの `test/widget_test.dart` を、実装内容に対応する意味のあるテストに置き換える
 
 ---
 
