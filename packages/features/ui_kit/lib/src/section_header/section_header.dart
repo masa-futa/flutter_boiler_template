@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
@@ -19,7 +20,7 @@ class SectionHeader extends StatelessWidget {
             height: 24,
             color: Colors.orange,
           ),
-          const SizedBox(width: 8),
+          const Gap(8),
           Text(
             text,
             style: const TextStyle(

@@ -91,6 +91,10 @@ feature は「Widgetだけ」に閉じた存在ではなく、必要であれば
 | 見た目に閉じた部品（ボタン・カード・エラー表示など） | `flutter_hooks` のみで完結させる。状態管理ライブラリ（Riverpodなど）には依存させない |
 | ロジックを内包する部品（一覧取得・削除など） | feature内部でRiverpodを使ってよい。ただし Provider は feature 内に閉じ、`app` 側には公開Widget/公開Providerだけを見せる |
 
+## 実装規約
+
+- Flexレイアウト（`Row`/`Column`）内の余白は `SizedBox` ではなく [`gap`](https://pub.dev/packages/gap) パッケージの `Gap` を使う（例: `const Gap(8)`）
+
 ---
 
 # 新しい `features` パッケージを追加する手順
