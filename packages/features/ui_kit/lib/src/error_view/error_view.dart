@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 class ErrorView extends StatelessWidget {
   const ErrorView({
@@ -24,7 +25,7 @@ class ErrorView extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const Gap(8),
             Text(
               message,
               style: const TextStyle(
