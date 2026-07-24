@@ -173,7 +173,7 @@ fvm flutter widget-preview start
 
 # テスト方針・patrol関連ドキュメント
 
-準備中。Issue #6（テスト方針）・#7（patrol導入）・#8（patrol_mcp導入）完了後に、このセクションから各ドキュメントへリンクする。
+unit/widget/e2eの役割分担は [`docs/testing.md`](testing.md) を参照。patrol（#7）・patrol_mcp（#8）導入後、本セクションから追加のドキュメントへリンクする。
 
 ---
 
