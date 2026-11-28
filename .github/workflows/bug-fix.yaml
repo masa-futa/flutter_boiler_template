@@ -60,7 +60,7 @@ jobs:
             echo "ai-ready の開いた Issue ではないので、何もしません"
             exit 0
           fi
-          if git ls-remote --exit-code --heads origin "$branch" > /dev/null 2>&1; then
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --silent 2> /dev/null; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             gh issue comment "$ISSUE_NUMBER" --body "ブランチ \`$branch\` が既にあるため、修正を始めませんでした。前の PR かブランチを片づけてから、もう一度 \`ai-ready\` を付けてください。"
             .github/scripts/set-state-label.sh "$ISSUE_NUMBER" needs-human
@@ -108,6 +108,10 @@ jobs:
       - name: 直す（AI）
         id: claude
         uses: anthropics/claude-code-action@c148296601107048fe24605a3dfb32a317a6f4c7 # v1
+        env:
+          # AI が動かす flutter・dart は、AI が書いたコードを実行できる。
+          # そのコマンドに、認証情報やトークンを環境変数として渡さない
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -138,7 +142,6 @@ jobs:
           # .flow/ は .gitignore に入っているので、差分には入らない
           git add -A
           git diff --cached --binary > "$RUNNER_TEMP/out/fix.patch"
-          git diff --cached --name-only > "$RUNNER_TEMP/out/files.txt"
 
       - name: 差分と結果を渡す
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -188,7 +191,11 @@ jobs:
             esac
           elif [[ ! -s "$OUT/fix.patch" ]]; then
             reason="変更がありませんでした。"
-          elif ! hits="$(.github/scripts/check-protected-paths.sh .github/flow/protected-paths.txt < "$OUT/files.txt")"; then
+          elif ! git apply --index "$OUT/fix.patch"; then
+            reason="差分を当てられませんでした。"
+          elif ! hits="$(git diff --cached --no-renames --name-only \
+            | .github/scripts/check-protected-paths.sh .github/flow/protected-paths.txt)"; then
+            # --no-renames：移動は「消す」と「足す」に分けて、移動元も確かめる
             reason="AI が自動では触らない場所に変更がありました。"
             {
               echo
@@ -227,8 +234,8 @@ jobs:
           [[ -z "$title" ]] && title="fix: Issue #$ISSUE_NUMBER の不具合を直す"
           printf '%s' "$title" > "$RUNNER_TEMP/title.txt"
 
+          # 差分は「結果を確かめる」で当ててある
           git switch -c "$BRANCH"
-          git apply --index "$OUT/fix.patch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "$title" -m "Refs #$ISSUE_NUMBER"

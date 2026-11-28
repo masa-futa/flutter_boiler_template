@@ -40,6 +40,7 @@ jobs:
       issues: read
     outputs:
       sha: ${{ steps.collect.outputs.sha }}
+      automation: ${{ steps.collect.outputs.automation }}
       result: ${{ steps.claude.outputs.structured_output }}
     steps:
       - name: 番号を確かめる
@@ -62,6 +63,8 @@ jobs:
           gh pr view "$PR_NUMBER" --json number,title,body,labels,files,headRefName,headRefOid,closingIssuesReferences > .flow/pr.json
           gh pr diff "$PR_NUMBER" > .flow/pr.diff
           echo "sha=$(jq -r '.headRefOid' .flow/pr.json)" >> "$GITHUB_OUTPUT"
+          # 自動化そのもの（.github/・.claude/）を変える PR かどうか
+          echo "automation=$(jq -r '[.files[].path] | any(startswith(".github/") or startswith(".claude/"))' .flow/pr.json)" >> "$GITHUB_OUTPUT"
 
           # 対応する Issue のトリアージのコメント（ワークフロー自身が書いたものだけ）
           : > .flow/triage.md
@@ -102,6 +105,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RESULT: ${{ needs.judge.outputs.result }}
       SHA: ${{ needs.judge.outputs.sha }}
+      AUTOMATION: ${{ needs.judge.outputs.automation }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -115,6 +119,10 @@ jobs:
             exit 1
           fi
           jq -r '.comment' <<< "$RESULT" > "$RUNNER_TEMP/comment.md"
+          if [[ "$AUTOMATION" == "true" ]]; then
+            # shellcheck disable=SC2016 # ` は Markdown の記号で、展開するものではない
+            printf '\n> [!WARNING]\n> この PR は自動化そのもの（`.github/`・`.claude/`）を変えます。レビューの手順や基準も変えられるので、`ai-review` の結果を当てにせず、人が差分を確かめてください。\n' >> "$RUNNER_TEMP/comment.md"
+          fi
           .github/scripts/upsert-comment.sh "$PR_NUMBER" "ai-review:v1" "$RUNNER_TEMP/comment.md"
 
       # 「必ず直す」が残っていれば失敗。ブランチ保護で ai-review を必須にすると、マージを止められる

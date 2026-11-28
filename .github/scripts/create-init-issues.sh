@@ -12,6 +12,12 @@ set -euo pipefail
 
 dir="${1:-.github/initialization}"
 
+# 途中で止まってやり直したときに、同じ Issue を2回作らない
+existing=""
+if [[ "${DRY_RUN:-}" != "1" ]]; then
+  existing="$(gh issue list --state all --label initialization --limit 200 --json title --jq '.[].title')"
+fi
+
 shopt -s nullglob
 for file in "$dir"/*.md; do
   [[ "$(basename "$file")" == "README.md" ]] && continue
@@ -39,6 +45,12 @@ for file in "$dir"/*.md; do
 
   body="$(mktemp)"
   tail -n "+$((end + 1))" "$file" > "$body"
+
+  if [[ "${DRY_RUN:-}" != "1" ]] && printf '%s\n' "$existing" | grep -q -x -F "$title"; then
+    echo "同じ題名の Issue があるので飛ばします: $title"
+    rm -f "$body"
+    continue
+  fi
 
   if [[ "${DRY_RUN:-}" == "1" ]]; then
     echo "title=$title | labels=$labels | 本文 $(wc -l < "$body" | tr -d ' ') 行"
