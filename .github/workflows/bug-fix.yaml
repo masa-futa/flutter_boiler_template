@@ -128,6 +128,9 @@ jobs:
       - name: Flutter と依存を用意する
         if: steps.collect.outputs.plan == 'true'
         uses: ./.github/actions/setup-runtime
+        with:
+          # このジョブは AI が書いたコードを動かすので、共有のキャッシュは使わない（読みも書きもしない）
+          cache: "false"
 
       # AI が動かすコマンドを囲う仕組み（bubblewrap）。下の CLAUDE_CODE_SUBPROCESS_ENV_SCRUB に要る。
       # Ubuntu 24.04 は、権限のない利用者の名前空間を既定で止めているので、このジョブの中だけ許す

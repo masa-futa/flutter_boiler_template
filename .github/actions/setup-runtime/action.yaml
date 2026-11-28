@@ -1,12 +1,19 @@
 name: "Setup runtime"
 description: "mise.toml の版で Flutter を入れ、依存の取得と生成物の用意をする"
 
+inputs:
+  cache:
+    description: "道具のキャッシュを使うか。AI が書いたコードを動かすジョブでは false にする（共有のキャッシュに書き込ませないため）"
+    default: "true"
+
 runs:
   using: "composite"
   steps:
     # https://github.com/jdx/mise-action
     - name: mise で道具を入れる
       uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      with:
+        cache: ${{ inputs.cache }}
 
     - name: 依存の取得と生成物の用意
       shell: bash
