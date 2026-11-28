@@ -92,7 +92,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .flow
-          gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,author,comments > .flow/issue.json
+          # コメントは、関係者（OWNER・MEMBER・COLLABORATOR）が書いたものだけを AI に渡す
+          gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,author,comments \
+            | jq '.comments |= map(select(.authorAssociation as $a | ["OWNER", "MEMBER", "COLLABORATOR"] | index($a)))' \
+            > .flow/issue.json
           # 計画として渡すのは、ワークフロー自身（Bot）が書いたトリアージのコメントだけ
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" \
             | jq -rs '[.[][] | select(.user.type == "Bot") | select(.body | startswith("<!-- triage:v1 -->"))] | last | .body // empty' \

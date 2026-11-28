@@ -82,7 +82,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .flow
-          gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,author,comments > .flow/issue.json
+          # コメントは、関係者（OWNER・MEMBER・COLLABORATOR）が書いたものだけを AI に渡す
+          gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,author,comments \
+            | jq '.comments |= map(select(.authorAssociation as $a | ["OWNER", "MEMBER", "COLLABORATOR"] | index($a)))' \
+            > .flow/issue.json
           gh issue list --label bug --state all --limit 200 --json number,title,state \
             | jq --argjson n "$ISSUE_NUMBER" '[.[] | select(.number != $n)]' > .flow/bug-issues.json
 
