@@ -119,3 +119,7 @@ PR の本文の形は [PR のテンプレート](../.github/PULL_REQUEST_TEMPLAT
 - **AI の指摘への自動の対応**：「必ず直す」の指摘を AI が直して見直す周回（3周まで）
 - **クラッシュログからの自動の起票**
 - **PR への画像**：直す前後のスクリーンショット
+
+## 参考
+
+初期セットアップの Issue を自動で作る仕組み、ラベルをファイルで定義する形、Issue と PR のテンプレートの構成は、[ymm-oss/flutter-mobile-project-template](https://github.com/ymm-oss/flutter-mobile-project-template) を参考にして作った。
