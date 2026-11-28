@@ -7,8 +7,9 @@ name: Bug Triage
 #   apply … 決まった手順が、コメントを書き、ラベルを付け、修正を始める。AI は動かない。
 
 on:
+  # 起票のときもテンプレートが triage を付けるので、きっかけは「triage が付いた」の1つにする
   issues:
-    types: [opened, labeled]
+    types: [labeled]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -18,10 +19,6 @@ on:
         required: true
         type: string
 
-concurrency:
-  group: bug-triage-${{ github.event.issue.number || inputs.issue_number }}
-  cancel-in-progress: false
-
 permissions: {}
 
 env:
@@ -29,14 +26,13 @@ env:
 
 jobs:
   judge:
-    # 起票されたとき・triage が付いたとき・needs-info の Issue に人が追記したとき。
+    # triage が付いたとき（起票のときを含む）・needs-info の Issue に人が追記したとき。
     # 自動で始めるのは、リポジトリの関係者（OWNER・MEMBER・COLLABORATOR）が書いたものだけ。
     # 外の人の Issue は、内容を確かめた人が、このワークフローを番号を入れて手で実行する。
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' &&
-        (github.event.action == 'opened' || github.event.label.name == 'triage') &&
-        contains(github.event.issue.labels.*.name, 'triage') &&
+        github.event.label.name == 'triage' &&
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) ||
       (github.event_name == 'issue_comment' &&
         !github.event.issue.pull_request &&
@@ -46,6 +42,10 @@ jobs:
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # 同じ Issue のトリアージは、1つずつ動かす（関係のないイベントの実行は、ここに並ばない）
+    concurrency:
+      group: bug-triage-${{ github.event.issue.number || inputs.issue_number }}
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: read
