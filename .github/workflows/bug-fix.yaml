@@ -129,13 +129,14 @@ jobs:
         if: steps.collect.outputs.plan == 'true'
         uses: ./.github/actions/setup-runtime
 
-      # AI が動かすコマンドを囲う仕組み（bubblewrap）。下の CLAUDE_CODE_SUBPROCESS_ENV_SCRUB に要る。
+      # AI が動かすコマンドを囲う仕組み（bubblewrap と socat）。下の CLAUDE_CODE_SUBPROCESS_ENV_SCRUB に要る。
+      # どちらかが欠けると、AI は Bash を起動できず、テストを回せない。
       # Ubuntu 24.04 は、権限のない利用者の名前空間を既定で止めているので、このジョブの中だけ許す
       - name: 囲いの仕組みを用意する
         if: steps.collect.outputs.plan == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq bubblewrap
+          sudo apt-get install -y -qq bubblewrap socat
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           # 動かなければ、AI を起動する前にここで止める
           bwrap --ro-bind / / --unshare-pid true
