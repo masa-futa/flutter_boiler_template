@@ -14,6 +14,7 @@ AI は動かない。AI の結果（JSON）を受け取り、決まった形に�
   ROUND              何周目か
   AUTOMATION         自動化そのもの（.github/・.claude/）を変える PR なら true
   STOPPED            「必ず直す」が続いたため、AI を動かさずに人へ返すなら true
+  RESET              周の数え直し（reset）で動いたなら true。投稿に印を残す
   GITHUB_REPOSITORY  owner/name
   DIFF_FILE          差分のファイル（なければ gh pr diff で取る）
   DRY_RUN            1 なら、投稿する内容を表示するだけ
@@ -56,10 +57,9 @@ def commentable_lines(diff: str) -> dict[str, set[int]]:
         if line.startswith("diff --git "):
             path = None
             in_hunk = False
-        elif line.startswith("+++ "):
+        elif not in_hunk and line.startswith("+++ "):
             target = line[4:].strip()
             path = None if target == "/dev/null" else re.sub(r"^b/", "", target)
-            in_hunk = False
         elif line.startswith("@@"):
             found = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
             if found and path is not None:
@@ -89,7 +89,7 @@ def finding_text(finding: dict) -> str:
     return text
 
 
-def build(result: dict, diff: str, round_number: int, sha: str, automation: bool):
+def build(result: dict, diff: str, round_number: int, sha: str, automation: bool, reset: bool = False):
     findings = [f for f in result.get("findings", []) if f.get("severity") in SEVERITIES]
     counts = {key: sum(1 for f in findings if f["severity"] == key) for key in SEVERITIES}
     valid = commentable_lines(diff)
@@ -105,7 +105,7 @@ def build(result: dict, diff: str, round_number: int, sha: str, automation: bool
             in_body.append(finding)
 
     out = [
-        f"<!-- {MARKER} round={round_number} must={counts['must']} sha={sha} -->",
+        f"<!-- {MARKER} round={round_number} must={counts['must']} sha={sha}{' reset=1' if reset else ''} -->",
         f"## 🤖 AI レビュー（{round_number} 周目）",
         "",
         "| 🔴 must（必ず直す） | 🟡 should（直したほうがよい） | 🟢 nit（細かいこと） |",
@@ -235,7 +235,8 @@ def main() -> int:
         result = json.loads(raw)
         diff_file = os.environ.get("DIFF_FILE")
         diff = open(diff_file, encoding="utf-8").read() if diff_file else run_gh(["pr", "diff", pr])
-        body, inline, counts = build(result, diff, round_number, sha, automation)
+        reset = os.environ.get("RESET") == "true"
+        body, inline, counts = build(result, diff, round_number, sha, automation, reset)
         if counts["must"] == 0:
             state, description = "success", "必ず直す指摘はありません"
         else:

@@ -93,9 +93,14 @@ jobs:
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" \
             | jq -s '[.[][] | select(.user.type == "Bot") | select(.body | startswith("<!-- ai-review:v2 round="))]' \
             > .flow/previous-reviews.json
-          # reset のときは、これまでの周を数えずに最初からやり直す
+          # reset のときは、これまでの周を数えずに最初からやり直す。
+          # reset した周の投稿には印（reset=1）が残るので、次の周からも、それより前の周は数えない
           if [[ "$RESET" == "true" ]]; then
             echo "[]" > .flow/previous-reviews.json
+          else
+            jq '. as $all | ([range(0; length) | select($all[.].body | test("^<!-- ai-review:v2 [^>]*reset=1"))] | last) as $i
+              | if $i == null then $all else $all[$i:] end' .flow/previous-reviews.json > .flow/previous-reviews.tmp
+            mv .flow/previous-reviews.tmp .flow/previous-reviews.json
           fi
 
           count="$(jq 'length' .flow/previous-reviews.json)"
@@ -116,8 +121,8 @@ jobs:
               jq -r 'last | .body' .flow/previous-reviews.json
               echo
               echo "### コードの行に付けた指摘"
-              gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews/$last_id/comments" \
-                | jq -rs '.[][] | "- `\(.path):\(.line // .original_line)`\n\(.body)\n"'
+              gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/comments" \
+                | jq -rs --argjson id "$last_id" '.[][] | select(.pull_request_review_id == $id) | "- `\(.path):\(.line // .original_line)`\n\(.body)\n"'
             } > .flow/previous-review.md
             # 前の周のコミットから差分を取れないとき（force push など）は、PR 全体を読み直す
             if gh api -H "Accept: application/vnd.github.diff" \
@@ -169,6 +174,7 @@ jobs:
       ROUND: ${{ needs.judge.outputs.round }}
       AUTOMATION: ${{ needs.judge.outputs.automation }}
       STOPPED: ${{ needs.judge.outputs.stopped }}
+      RESET: ${{ inputs.reset }}
     steps:
       # 投稿のスクリプトは、PR の中身ではなく、既定のブランチのものを使う
       - name: Checkout（既定のブランチ）
