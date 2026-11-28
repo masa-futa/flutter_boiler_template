@@ -1,0 +1,21 @@
+# AI が自動では触らない場所（1行に1つのパターン）。
+# 修正の差分がここに当たると、PR を作らずに needs-human に戻す。
+# 「*」は「/」も含めて何文字にでも当たる。「#」で始まる行と空行は読まない。
+# プロダクトに合わせて足す（認証・課金・データの移行・公開している API など）。
+
+# 自動化そのもの
+.github/*
+.claude/*
+
+# 秘密の値
+*.env
+*.env.*
+
+# アプリの権限・署名にかかわる設定
+*/android/app/src/main/AndroidManifest.xml
+*/ios/Runner/Info.plist
+*/ios/Runner/*.entitlements
+
+# サーバーとデータの移行
+packages/server/*
+*/migrations/*

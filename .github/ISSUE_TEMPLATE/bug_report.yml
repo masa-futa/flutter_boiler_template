@@ -1,0 +1,70 @@
+name: 不具合の報告
+description: 不具合を報告する（起票するとトリアージが自動で始まります）
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: source
+    attributes:
+      label: 見つけたきっかけ
+      description: どこから来た報告かを選んでください。
+      options:
+        - 自分で見つけた
+        - メンバーが見つけた
+        - 顧客・ユーザーからの報告
+        - クラッシュログ
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 起きていること
+      description: 実際の動きを書いてください。クラッシュログのときは、件数と影響を受けた利用者の割合も書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する動き
+      description: 本来どう動くはずかを書いてください。
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順
+      description: 分かる範囲で、番号を付けて書いてください。分からなければ「不明」と書いてください。
+      placeholder: |
+        1. アプリを開く
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 起きる頻度
+      options:
+        - 毎回
+        - ときどき
+        - 1回だけ
+        - 不明
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 環境
+      description: アプリの版、OS、端末、コミットなどを書いてください。
+      value: |
+        - アプリの版:
+        - OS / 端末:
+        - コミット:
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: ログ・画像
+      description: スタックトレース、スクリーンショット、動画があれば貼ってください。個人情報や秘密の値は消してください。
+    validations:
+      required: false
