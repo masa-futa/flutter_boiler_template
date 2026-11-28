@@ -20,8 +20,8 @@ trap 'rm -f "$tmp"' EXIT
 # ワークフロー自身（Bot）が書いた、同じ目印のコメントだけを対象にする
 comment_id="$(
   gh api --paginate "repos/$repo/issues/$number/comments" \
-    | jq -r --arg m "$marker" \
-      '[.[] | select(.user.type == "Bot") | select(.body | startswith($m))] | first | .id // empty'
+    | jq -rs --arg m "$marker" \
+      '[.[][] | select(.user.type == "Bot") | select(.body | startswith($m))] | first | .id // empty'
 )"
 
 if [[ -n "$comment_id" ]]; then

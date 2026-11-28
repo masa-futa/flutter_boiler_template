@@ -95,7 +95,7 @@ jobs:
           gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,author,comments > .flow/issue.json
           # 計画として渡すのは、ワークフロー自身（Bot）が書いたトリアージのコメントだけ
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" \
-            | jq -r '[.[] | select(.user.type == "Bot") | select(.body | startswith("<!-- triage:v1 -->"))] | last | .body // ""' \
+            | jq -rs '[.[][] | select(.user.type == "Bot") | select(.body | startswith("<!-- triage:v1 -->"))] | last | .body // empty' \
             > .flow/triage.md
           if [[ ! -s .flow/triage.md ]]; then
             echo "トリアージのコメントがありません" >&2
@@ -166,6 +166,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: 差分と結果を受け取る
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -191,20 +193,36 @@ jobs:
             esac
           elif [[ ! -s "$OUT/fix.patch" ]]; then
             reason="変更がありませんでした。"
-          elif ! git apply --index "$OUT/fix.patch"; then
-            reason="差分を当てられませんでした。"
-          elif ! hits="$(git -c core.quotePath=false diff --cached --no-renames --name-only -z \
-            | .github/scripts/check-protected-paths.sh .github/flow/protected-paths.txt)"; then
-            # --no-renames：移動は「消す」と「足す」に分けて、移動元も確かめる
-            # quotePath=false と -z：日本語などを含むパスを、引用符なしでそのまま渡す
-            reason="AI が自動では触らない場所に変更がありました。"
-            {
-              echo
-              echo "当たったファイル："
-              echo '```'
-              echo "$hits"
-              echo '```'
-            } >> "$RUNNER_TEMP/summary.md"
+          else
+            # 差分は、作業ツリーに当てずに確かめる。
+            # 先に当ててしまうと、差分が検査のスクリプト自身を書き換えていた場合に、
+            # 書き換えられたスクリプトを、書き込み権限のあるこのジョブで動かすことになる。
+            # 仮のインデックスに当て、変わるファイルの一覧だけを取り出す。
+            index="$RUNNER_TEMP/check.index"
+            GIT_INDEX_FILE="$index" git read-tree HEAD
+            if ! GIT_INDEX_FILE="$index" git apply --cached "$OUT/fix.patch"; then
+              reason="差分を当てられませんでした。"
+            else
+              # --no-renames：移動は「消す」と「足す」に分けて、移動元も確かめる
+              # quotePath=false と -z：日本語などを含むパスを、引用符なしでそのまま渡す
+              GIT_INDEX_FILE="$index" git -c core.quotePath=false diff --cached --no-renames --name-only -z \
+                > "$RUNNER_TEMP/files.z"
+              # 自動化そのものは、パターンのファイルの内容にかかわらず、いつも止める
+              hits="$(grep -z -E '^\.(github|claude)/' "$RUNNER_TEMP/files.z" | tr '\0' '\n' || true)"
+              if [[ -z "$hits" ]]; then
+                hits="$(.github/scripts/check-protected-paths.sh .github/flow/protected-paths.txt < "$RUNNER_TEMP/files.z" || true)"
+              fi
+              if [[ -n "$hits" ]]; then
+                reason="AI が自動では触らない場所に変更がありました。"
+                {
+                  echo
+                  echo "当たったファイル："
+                  echo '```'
+                  echo "$hits"
+                  echo '```'
+                } >> "$RUNNER_TEMP/summary.md"
+              fi
+            fi
           fi
 
           if [[ -n "$reason" ]]; then
@@ -235,11 +253,14 @@ jobs:
           [[ -z "$title" ]] && title="fix: Issue #$ISSUE_NUMBER の不具合を直す"
           printf '%s' "$title" > "$RUNNER_TEMP/title.txt"
 
-          # 差分は「結果を確かめる」で当ててある
+          # ここまでで、差分が自動化そのものと「触らない場所」を変えないことを確かめてある
           git switch -c "$BRANCH"
+          git apply --index "$OUT/fix.patch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "$title" -m "Refs #$ISSUE_NUMBER"
+          # トークンは push のときだけ git に渡す（checkout では残していない）
+          gh auth setup-git
           git push origin "$BRANCH"
 
       - name: PR を作る

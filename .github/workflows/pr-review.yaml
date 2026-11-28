@@ -71,7 +71,7 @@ jobs:
           issue="$(jq -r '.closingIssuesReferences[0].number // empty' .flow/pr.json)"
           if [[ -n "$issue" ]]; then
             gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$issue/comments" \
-              | jq -r '[.[] | select(.user.type == "Bot") | select(.body | startswith("<!-- triage:v1 -->"))] | last | .body // ""' \
+              | jq -rs '[.[][] | select(.user.type == "Bot") | select(.body | startswith("<!-- triage:v1 -->"))] | last | .body // empty' \
               > .flow/triage.md
           fi
 
