@@ -8,6 +8,13 @@ cd "$(dirname "$0")/.." || exit 1
 
 if [[ "$#" -gt 0 ]]; then
   packages=("$@")
+  # 引数で絞ったときは、指定の間違いを「成功」にしない
+  for package in "${packages[@]}"; do
+    if [[ ! -d "$package/test" ]]; then
+      echo "テストのフォルダがありません: $package/test" >&2
+      exit 1
+    fi
+  done
 else
   packages=()
   while IFS= read -r package; do
