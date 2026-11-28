@@ -36,3 +36,5 @@ build/
 # environment
 packages/features/environment/.env
 packages/features/environment/lib/src/env/env.g.dart
+# 不具合フローの作業ファイル（ワークフローが AI に渡す入力と、AI の出力）
+.flow/

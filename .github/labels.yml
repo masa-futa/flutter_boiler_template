@@ -1,0 +1,60 @@
+# このリポジトリのラベルの定義（正本）。
+# main に入ると .github/workflows/labels.yaml が、ここにあるラベルを作る・更新する。
+# ここにないラベルは消さない。使い方は docs/bug-flow.md。
+
+# 種別
+- name: "bug"
+  color: "d73a4a"
+  description: "不具合"
+
+# 状態（1つの Issue に、いつも1つだけ付く）
+- name: "triage"
+  color: "fbca04"
+  description: "トリアージ待ち"
+
+- name: "needs-info"
+  color: "d876e3"
+  description: "再現できない・情報が足りない。追記されたら再トリアージする"
+
+- name: "needs-human"
+  color: "e99695"
+  description: "人の判断が要る"
+
+- name: "ai-ready"
+  color: "0e8a16"
+  description: "そのまま直せる。このラベルで AI が修正を始める"
+
+- name: "in-progress"
+  color: "1d76db"
+  description: "AI が修正に着手した"
+
+# 優先度（重大度 × 起きる頻度）
+- name: "priority:high"
+  color: "b60205"
+  description: "次の作業より先に直す"
+
+- name: "priority:medium"
+  color: "d93f0b"
+  description: "今の版で直す"
+
+- name: "priority:low"
+  color: "fef2c0"
+  description: "次の版以降でよい"
+
+# PR
+- name: "ui-change"
+  color: "5319e7"
+  description: "見た目が変わる。PR の「人が見るところ」を必ず書く"
+
+# 初期セットアップの Issue
+- name: "initialization"
+  color: "c5def5"
+  description: "テンプレートから作ったリポジトリの初期セットアップ"
+
+- name: "required"
+  color: "d93f0b"
+  description: "必ず行う初期セットアップ"
+
+- name: "optional"
+  color: "bfdadc"
+  description: "任意の初期セットアップ"

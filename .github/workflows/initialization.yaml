@@ -1,0 +1,60 @@
+name: Initialization
+
+# テンプレートから作ったリポジトリで、最初の1回だけ動く。
+# .github/initialization/ の Markdown を Issue にして、そのフォルダを消す。
+# テンプレート自身（masa-futa/flutter_boiler_template）では動かない。
+# フォルダが消えた後は何もしないので、このファイルは残っていてよい（不要なら消して構わない）。
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  initialize:
+    if: github.repository != 'masa-futa/flutter_boiler_template'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: 初期化が要るかを確かめる
+        id: guard
+        run: |
+          if [[ -d .github/initialization ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "初期化は済んでいます"
+          fi
+
+      # Issue に付けるラベルが先に要る
+      - name: ラベルをそろえる
+        if: steps.guard.outputs.run == 'true'
+        run: .github/scripts/sync-labels.sh .github/labels.yml
+
+      - name: 初期セットアップの Issue を作る
+        if: steps.guard.outputs.run == 'true'
+        run: .github/scripts/create-init-issues.sh .github/initialization
+
+      - name: 初期化用のファイルを消す
+        if: steps.guard.outputs.run == 'true'
+        run: |
+          git rm -r --quiet .github/initialization
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: 初期セットアップの Issue を作り、初期化用のファイルを消す"
+          git push

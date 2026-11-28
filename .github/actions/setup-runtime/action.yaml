@@ -1,0 +1,16 @@
+name: "Setup runtime"
+description: "Flutter を .fvmrc の版で入れ、依存を取得する"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Flutter を入れる
+      shell: bash
+      run: |
+        version="$(jq -r '.flutter' .fvmrc)"
+        git clone --quiet --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+    - name: 依存を取得する
+      shell: bash
+      run: flutter pub get --enforce-lockfile
