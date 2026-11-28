@@ -1,16 +1,13 @@
 name: "Setup runtime"
-description: "Flutter を .fvmrc の版で入れ、依存を取得する"
+description: "mise.toml の版で Flutter を入れ、依存の取得と生成物の用意をする"
 
 runs:
   using: "composite"
   steps:
-    - name: Flutter を入れる
-      shell: bash
-      run: |
-        version="$(jq -r '.flutter' .fvmrc)"
-        git clone --quiet --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+    # https://github.com/jdx/mise-action
+    - name: mise で道具を入れる
+      uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
 
-    - name: 依存を取得する
+    - name: 依存の取得と生成物の用意
       shell: bash
-      run: flutter pub get --enforce-lockfile
+      run: mise run bootstrap

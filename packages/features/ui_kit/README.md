@@ -40,5 +40,5 @@ ErrorView(message: error.toString());
 各Widgetには `@Preview` を付与している。ワークスペースルートで以下を実行すると確認できる。
 
 ```
-fvm flutter widget-preview start
+flutter widget-preview start
 ```

@@ -1,0 +1,10 @@
+# ルートの解析の設定。自分の analysis_options.yaml を持たないパッケージに効く。
+# ここでは、解析の対象から外すものだけを決める（lint のルールは変えない）。
+analyzer:
+  exclude:
+    # 生成されたコード
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gen.dart"
+    # workspace に入っていないサンプル（依存を取得していないので解析できない）
+    - "packages/server/sample/sample_flutter/**"

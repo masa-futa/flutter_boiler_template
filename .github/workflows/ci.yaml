@@ -1,0 +1,41 @@
+name: CI
+
+# レビューの3層のうち、機械の層。静的解析とテストを回す。分担は docs/review.md。
+# 道具の版とコマンドは mise.toml が正本で、手元でも同じコマンド（mise run check）で回せる。
+#
+# ワークフローが作った PR では、このワークフローは自動で始まらない。
+# 修正のワークフロー（bug-fix.yaml）は、PR を作った後に、ブランチを指定してこれを直接呼ぶ。
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Flutter と依存を用意する
+        uses: ./.github/actions/setup-runtime
+
+      - name: 静的解析
+        run: mise run analyze
+
+      - name: テスト
+        run: mise run test

@@ -6,6 +6,9 @@
 # 自動化そのもの
 .github/*
 .claude/*
+# CI と AI が動かすコマンドの定義
+mise.toml
+tools/*
 
 # 秘密の値
 *.env
