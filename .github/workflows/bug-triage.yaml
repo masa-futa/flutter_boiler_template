@@ -29,16 +29,21 @@ env:
 
 jobs:
   judge:
-    # 起票されたとき・triage が付いたとき・needs-info の Issue に人が追記したとき
+    # 起票されたとき・triage が付いたとき・needs-info の Issue に人が追記したとき。
+    # 自動で始めるのは、リポジトリの関係者（OWNER・MEMBER・COLLABORATOR）が書いたものだけ。
+    # 外の人の Issue は、内容を確かめた人が、このワークフローを番号を入れて手で実行する。
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' &&
         (github.event.action == 'opened' || github.event.label.name == 'triage') &&
-        contains(github.event.issue.labels.*.name, 'triage')) ||
+        contains(github.event.issue.labels.*.name, 'triage') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) ||
       (github.event_name == 'issue_comment' &&
         !github.event.issue.pull_request &&
         github.event.comment.user.type != 'Bot' &&
-        contains(github.event.issue.labels.*.name, 'needs-info'))
+        contains(github.event.issue.labels.*.name, 'needs-info') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

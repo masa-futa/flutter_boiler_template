@@ -193,9 +193,10 @@ jobs:
             reason="変更がありませんでした。"
           elif ! git apply --index "$OUT/fix.patch"; then
             reason="差分を当てられませんでした。"
-          elif ! hits="$(git diff --cached --no-renames --name-only \
+          elif ! hits="$(git -c core.quotePath=false diff --cached --no-renames --name-only -z \
             | .github/scripts/check-protected-paths.sh .github/flow/protected-paths.txt)"; then
             # --no-renames：移動は「消す」と「足す」に分けて、移動元も確かめる
+            # quotePath=false と -z：日本語などを含むパスを、引用符なしでそのまま渡す
             reason="AI が自動では触らない場所に変更がありました。"
             {
               echo
