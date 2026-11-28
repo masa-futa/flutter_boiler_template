@@ -6,6 +6,25 @@
 # 自動化そのもの
 .github/*
 .claude/*
+# CI と AI が動かすコマンドの定義。mise が設定として読む場所を、全部ふさぐ
+mise.toml
+.mise.toml
+mise.*.toml
+.mise.*.toml
+*/mise.toml
+*/.mise.toml
+*/mise.*.toml
+*/.mise.*.toml
+mise/*
+.mise/*
+.config/*
+mise-tasks/*
+.mise-tasks/*
+*/mise-tasks/*
+*/.mise-tasks/*
+.tool-versions
+*/.tool-versions
+tools/*
 
 # 秘密の値
 *.env

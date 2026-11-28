@@ -110,7 +110,7 @@ feature は「Widgetだけ」に閉じた存在ではなく、必要であれば
 3. 命名規則
    - 汎用UI部品パッケージ: 用途ベースの名前（例: `ui_kit`）
    - ドメイン単位パッケージ: ドメイン名そのもの（例: `todo`）
-4. ルートで `fvm flutter pub get` → `fvm dart run melos bootstrap` を実行して解決できることを確認する
+4. ルートで `mise run bootstrap` を実行して解決できることを確認する
 5. 見た目に閉じるか・ロジックを持つかで「features内の状態管理方針」に沿って実装する
 
 # 新しい `shared` パッケージを追加する手順
@@ -138,7 +138,7 @@ Flutter標準の Widget Previewer（`@Preview`アノテーション、Flutter 3.
 ## 起動方法
 
 ```
-fvm flutter widget-preview start
+flutter widget-preview start
 ```
 
 ワークスペースルートで実行する。pub workspace（#1で移行済み）のおかげで、`packages/app/*` と `packages/features/*` を横断して1つのプレビュー環境に表示できる（Widget Previewerはmonorepo全体ではなく「単一のpub workspace」単位で対応するため、pub workspace化していることが前提）。

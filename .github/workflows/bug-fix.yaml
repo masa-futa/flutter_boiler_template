@@ -128,6 +128,9 @@ jobs:
       - name: Flutter と依存を用意する
         if: steps.collect.outputs.plan == 'true'
         uses: ./.github/actions/setup-runtime
+        with:
+          # このジョブは AI が書いたコードを動かすので、共有のキャッシュは使わない（読みも書きもしない）
+          cache: "false"
 
       # AI が動かすコマンドを囲う仕組み（bubblewrap と socat）。下の CLAUDE_CODE_SUBPROCESS_ENV_SCRUB に要る。
       # どちらかが欠けると、AI は Bash を起動できず、テストを回せない。
@@ -163,7 +166,7 @@ jobs:
             - 結果は、決められた JSON の形で返してください。
           claude_args: |
             --permission-mode acceptEdits
-            --allowedTools "Read,Grep,Glob,Edit,Write,Bash(flutter:*),Bash(dart:*)"
+            --allowedTools "Read,Grep,Glob,Edit,Write,Bash(mise run:*),Bash(flutter:*),Bash(dart:*)"
             --disallowedTools "Bash(git commit:*),Bash(git push:*),Bash(gh:*)"
             --json-schema '{"type":"object","properties":{"result":{"type":"string","enum":["fixed","not_reproduced","out_of_scope","failed"]},"summary":{"type":"string"},"pr_title":{"type":"string"},"pr_body":{"type":"string"},"ui_change":{"type":"boolean"}},"required":["result","summary","ui_change"]}'
 
@@ -342,12 +345,14 @@ jobs:
           } > "$RUNNER_TEMP/comment.md"
           .github/scripts/upsert-comment.sh "$ISSUE_NUMBER" "fix:v1" "$RUNNER_TEMP/comment.md"
 
-      # ワークフローが作った PR では、ほかのワークフローは始まらない。レビューは直接呼ぶ
-      - name: レビューを始める
+      # ワークフローが作った PR では、ほかのワークフローは始まらない。CI とレビューは直接呼ぶ
+      - name: CI とレビューを始める
         if: steps.check.outputs.publish == 'true'
         env:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
-        run: gh workflow run pr-review.yaml --ref "$BRANCH" -f "pr_number=$PR_NUMBER"
+        run: |
+          gh workflow run ci.yaml --ref "$BRANCH"
+          gh workflow run pr-review.yaml --ref "$BRANCH" -f "pr_number=$PR_NUMBER"
 
   fallback:
     needs: [start, fix, publish]

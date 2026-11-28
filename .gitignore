@@ -27,12 +27,6 @@ migrate_working_dir/
 .dart_tool/
 build/
 
-# FVM
-.fvm/flutter_sdk
-.fvm/release
-.fvm/version
-.fvm/versions/
-
 # environment
 packages/features/environment/.env
 packages/features/environment/lib/src/env/env.g.dart

@@ -1,0 +1,38 @@
+# 道具の版と、人と AI と CI が共通で使うコマンド（タスク）の定義。
+# 使い方: mise install → mise run bootstrap → mise run check
+# CI（.github/workflows/ci.yaml）も、同じタスクを呼ぶ。
+
+[tools]
+flutter = "3.44.7"
+
+[tasks.bootstrap]
+description = "作業を始める前の用意：依存を取得し、コミットしていない生成物を作る"
+run = './tools/bootstrap.sh'
+
+[tasks.gen]
+description = "コードを生成する（build_runner）"
+run = 'dart run melos run gen --no-select'
+
+[tasks.format]
+description = "整形する（ファイルを書き換える）"
+run = './tools/format.sh'
+
+[tasks."format:check"]
+description = "整形されているかを確かめる（書き換えない。CI と同じ）"
+run = './tools/format.sh --check'
+
+[tasks.analyze]
+description = "静的解析をする。引数でファイルやフォルダを絞れる（CI と同じ）"
+run = 'dart analyze'
+
+[tasks.test]
+description = "テストのあるパッケージ全部でテストを回す。引数でパッケージのフォルダを絞れる（CI と同じ）"
+run = './tools/test.sh'
+
+# CI と同じ内容。整形の確認（format:check）は、今あるコードを整形してから足す
+[tasks.check]
+description = "作業の終わりに回す：静的解析 → テスト（CI と同じ）"
+run = [
+  { task = "analyze" },
+  { task = "test" },
+]
