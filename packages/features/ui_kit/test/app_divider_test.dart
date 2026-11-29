@@ -4,11 +4,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 void main() {
   testWidgets('renders a divider', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: AppDivider(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: AppDivider()));
 
     expect(find.byType(Divider), findsOneWidget);
   });

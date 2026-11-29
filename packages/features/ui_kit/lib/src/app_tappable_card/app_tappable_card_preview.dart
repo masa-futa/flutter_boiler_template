@@ -7,9 +7,6 @@ import 'package:ui_kit/src/app_tappable_card/app_tappable_card.dart';
 Widget appTappableCardPreview() {
   return AppTappableCard(
     onTap: () {},
-    child: const ListTile(
-      title: Text('サンプルタイトル'),
-      subtitle: Text('サンプルメッセージ'),
-    ),
+    child: const ListTile(title: Text('サンプルタイトル'), subtitle: Text('サンプルメッセージ')),
   );
 }

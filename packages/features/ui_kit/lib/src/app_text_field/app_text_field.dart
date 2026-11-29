@@ -19,9 +19,7 @@ class AppTextField extends HookWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: TextField(
         controller: controller,
-        decoration: InputDecoration(
-          hintText: hintText,
-        ),
+        decoration: InputDecoration(hintText: hintText),
         onChanged: onChanged,
       ),
     );

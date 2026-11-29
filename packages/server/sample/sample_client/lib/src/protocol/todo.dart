@@ -31,10 +31,12 @@ abstract class Todo extends _i1.SerializableEntity {
   ) {
     return Todo(
       id: serializationManager.deserialize<int?>(jsonSerialization['id']),
-      title:
-          serializationManager.deserialize<String>(jsonSerialization['title']),
-      message: serializationManager
-          .deserialize<String>(jsonSerialization['message']),
+      title: serializationManager.deserialize<String>(
+        jsonSerialization['title'],
+      ),
+      message: serializationManager.deserialize<String>(
+        jsonSerialization['message'],
+      ),
       done: serializationManager.deserialize<bool>(jsonSerialization['done']),
     );
   }
@@ -50,12 +52,7 @@ abstract class Todo extends _i1.SerializableEntity {
 
   bool done;
 
-  Todo copyWith({
-    int? id,
-    String? title,
-    String? message,
-    bool? done,
-  });
+  Todo copyWith({int? id, String? title, String? message, bool? done});
   @override
   Map<String, dynamic> toJson() {
     return {
@@ -75,12 +72,7 @@ class _TodoImpl extends Todo {
     required String title,
     required String message,
     required bool done,
-  }) : super._(
-          id: id,
-          title: title,
-          message: message,
-          done: done,
-        );
+  }) : super._(id: id, title: title, message: message, done: done);
 
   @override
   Todo copyWith({

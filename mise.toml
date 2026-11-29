@@ -29,10 +29,11 @@ run = 'dart analyze'
 description = "テストのあるパッケージ全部でテストを回す。引数でパッケージのフォルダを絞れる（CI と同じ）"
 run = './tools/test.sh'
 
-# CI と同じ内容。整形の確認（format:check）は、今あるコードを整形してから足す
+# CI と同じ内容
 [tasks.check]
-description = "作業の終わりに回す：静的解析 → テスト（CI と同じ）"
+description = "作業の終わりに回す：整形の確認 → 静的解析 → テスト（CI と同じ）"
 run = [
+  { task = "format:check" },
   { task = "analyze" },
   { task = "test" },
 ]

@@ -4,11 +4,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 void main() {
   testWidgets('renders the given text', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: BodyText(text: '本文'),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: BodyText(text: '本文')));
 
     expect(find.text('本文'), findsOneWidget);
   });

@@ -11,15 +11,9 @@
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 
 abstract class Example extends _i1.SerializableEntity {
-  Example._({
-    required this.name,
-    required this.data,
-  });
+  Example._({required this.name, required this.data});
 
-  factory Example({
-    required String name,
-    required int data,
-  }) = _ExampleImpl;
+  factory Example({required String name, required int data}) = _ExampleImpl;
 
   factory Example.fromJson(
     Map<String, dynamic> jsonSerialization,
@@ -35,36 +29,19 @@ abstract class Example extends _i1.SerializableEntity {
 
   int data;
 
-  Example copyWith({
-    String? name,
-    int? data,
-  });
+  Example copyWith({String? name, int? data});
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'name': name,
-      'data': data,
-    };
+    return {'name': name, 'data': data};
   }
 }
 
 class _ExampleImpl extends Example {
-  _ExampleImpl({
-    required String name,
-    required int data,
-  }) : super._(
-          name: name,
-          data: data,
-        );
+  _ExampleImpl({required String name, required int data})
+    : super._(name: name, data: data);
 
   @override
-  Example copyWith({
-    String? name,
-    int? data,
-  }) {
-    return Example(
-      name: name ?? this.name,
-      data: data ?? this.data,
-    );
+  Example copyWith({String? name, int? data}) {
+    return Example(name: name ?? this.name, data: data ?? this.data);
   }
 }

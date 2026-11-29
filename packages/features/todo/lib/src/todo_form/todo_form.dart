@@ -20,15 +20,9 @@ class TodoForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        AppTextField(
-          hintText: 'タイトルを記載',
-          onChanged: onTitleChanged,
-        ),
+        AppTextField(hintText: 'タイトルを記載', onChanged: onTitleChanged),
         const Gap(16),
-        AppTextField(
-          hintText: 'メッセージを記載',
-          onChanged: onMessageChanged,
-        ),
+        AppTextField(hintText: 'メッセージを記載', onChanged: onMessageChanged),
         if (hasError) ...{
           const Gap(12),
           const ErrorView(message: 'エラーが発生しました。'),

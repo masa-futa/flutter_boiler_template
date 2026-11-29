@@ -25,18 +25,14 @@ class TodoRepository {
     required bool isDone,
   }) async {
     try {
-      await client.todo.add(
-        Todo(title: title, message: message, done: isDone),
-      );
+      await client.todo.add(Todo(title: title, message: message, done: isDone));
       return true;
     } catch (e) {
       return false;
     }
   }
 
-  Future<void> deleteTodo({
-    required int id,
-  }) async {
+  Future<void> deleteTodo({required int id}) async {
     await client.todo.delete(id);
   }
 }

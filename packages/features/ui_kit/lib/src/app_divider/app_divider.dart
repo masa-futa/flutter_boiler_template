@@ -5,9 +5,6 @@ class AppDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Divider(
-      color: Colors.grey.withValues(alpha: 0.4),
-      indent: 12,
-    );
+    return Divider(color: Colors.grey.withValues(alpha: 0.4), indent: 12);
   }
 }
