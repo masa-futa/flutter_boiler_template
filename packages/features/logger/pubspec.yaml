@@ -10,6 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
   intl: ^0.20.0
-  logger: ^2.2.0
+  logger: ^2.4.0
 
 flutter:
