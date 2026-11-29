@@ -11,26 +11,29 @@ class LocalPreferences {
   }
 
   ValueType getValue(KeyType keyType) => switch (keyType.typeObject) {
-        TypeObject.i =>
-          ValueType.i(keyType.key, _preferences.getInt(keyType.key)),
-        TypeObject.b =>
-          ValueType.b(keyType.key, _preferences.getBool(keyType.key)),
-        TypeObject.d =>
-          ValueType.d(keyType.key, _preferences.getDouble(keyType.key)),
-        TypeObject.s =>
-          ValueType.s(keyType.key, _preferences.getString(keyType.key)),
-        TypeObject.l =>
-          ValueType.l(keyType.key, _preferences.getStringList(keyType.key)),
-      };
+    TypeObject.i => ValueType.i(keyType.key, _preferences.getInt(keyType.key)),
+    TypeObject.b => ValueType.b(keyType.key, _preferences.getBool(keyType.key)),
+    TypeObject.d => ValueType.d(
+      keyType.key,
+      _preferences.getDouble(keyType.key),
+    ),
+    TypeObject.s => ValueType.s(
+      keyType.key,
+      _preferences.getString(keyType.key),
+    ),
+    TypeObject.l => ValueType.l(
+      keyType.key,
+      _preferences.getStringList(keyType.key),
+    ),
+  };
 
   void setValue(ValueType valueType) => switch (valueType.typeObject) {
-        TypeObject.i => _preferences.setInt(valueType.key, valueType.value),
-        TypeObject.b => _preferences.setBool(valueType.key, valueType.value),
-        TypeObject.d => _preferences.setDouble(valueType.key, valueType.value),
-        TypeObject.s => _preferences.setString(valueType.key, valueType.value),
-        TypeObject.l =>
-          _preferences.setStringList(valueType.key, valueType.value),
-      };
+    TypeObject.i => _preferences.setInt(valueType.key, valueType.value),
+    TypeObject.b => _preferences.setBool(valueType.key, valueType.value),
+    TypeObject.d => _preferences.setDouble(valueType.key, valueType.value),
+    TypeObject.s => _preferences.setString(valueType.key, valueType.value),
+    TypeObject.l => _preferences.setStringList(valueType.key, valueType.value),
+  };
 }
 
 class KeyType<T> {

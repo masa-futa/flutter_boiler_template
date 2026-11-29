@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({
-    super.key,
-    required this.text,
-  });
+  const SectionHeader({super.key, required this.text});
 
   final String text;
 
@@ -15,11 +12,7 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
         children: [
-          Container(
-            width: 4,
-            height: 24,
-            color: Colors.orange,
-          ),
+          Container(width: 4, height: 24, color: Colors.orange),
           const Gap(8),
           Text(
             text,

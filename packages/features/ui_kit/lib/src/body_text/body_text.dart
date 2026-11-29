@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 class BodyText extends StatelessWidget {
-  const BodyText({
-    super.key,
-    required this.text,
-  });
+  const BodyText({super.key, required this.text});
 
   final String text;
 

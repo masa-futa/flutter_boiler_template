@@ -8,15 +8,9 @@ class AddTodo extends _$AddTodo {
   AddTodo();
 
   @override
-  Future<void> build({
-    required String title,
-    required String message,
-  }) async {
+  Future<void> build({required String title, required String message}) async {
     if (state.hasValue) {
-      final isSuccess = await _addTodo(
-        title: title,
-        message: message,
-      );
+      final isSuccess = await _addTodo(title: title, message: message);
       if (!isSuccess) {
         throw Exception();
       }
@@ -27,10 +21,8 @@ class AddTodo extends _$AddTodo {
     required String title,
     required String message,
   }) async {
-    return await ref.read(todoRepositoryProvider).addTodo(
-          title: title,
-          message: message,
-          isDone: false,
-        );
+    return await ref
+        .read(todoRepositoryProvider)
+        .addTodo(title: title, message: message, isDone: false);
   }
 }

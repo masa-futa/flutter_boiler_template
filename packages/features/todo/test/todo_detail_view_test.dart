@@ -6,11 +6,7 @@ void main() {
   testWidgets('renders title, message and done state', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: TodoDetailView(
-          title: 'title',
-          message: 'message',
-          isDone: true,
-        ),
+        home: TodoDetailView(title: 'title', message: 'message', isDone: true),
       ),
     );
 
@@ -25,11 +21,7 @@ void main() {
   testWidgets('shows 未完了 when not done', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: TodoDetailView(
-          title: 'title',
-          message: 'message',
-          isDone: false,
-        ),
+        home: TodoDetailView(title: 'title', message: 'message', isDone: false),
       ),
     );
 

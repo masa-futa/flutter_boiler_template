@@ -14,8 +14,7 @@ class _FakeTodoList extends TodoList {
 }
 
 void main() {
-  testWidgets('HomeScreen renders todos from todoListProvider',
-      (tester) async {
+  testWidgets('HomeScreen renders todos from todoListProvider', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -34,13 +33,12 @@ void main() {
     expect(find.text('message'), findsOneWidget);
   });
 
-  testWidgets('HomeScreen shows empty message when there are no todos',
-      (tester) async {
+  testWidgets('HomeScreen shows empty message when there are no todos', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          todoListProvider.overrideWith(() => _FakeTodoList([])),
-        ],
+        overrides: [todoListProvider.overrideWith(() => _FakeTodoList([]))],
         child: const MaterialApp(home: HomeScreen()),
       ),
     );

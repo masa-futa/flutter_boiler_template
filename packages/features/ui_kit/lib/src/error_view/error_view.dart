@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.message,
-  });
+  const ErrorView({super.key, required this.message});
 
   final String message;
 

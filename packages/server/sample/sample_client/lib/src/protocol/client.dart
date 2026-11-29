@@ -20,11 +20,8 @@ class EndpointExample extends _i1.EndpointRef {
   @override
   String get name => 'example';
 
-  _i2.Future<String> hello(String name) => caller.callServerEndpoint<String>(
-        'example',
-        'hello',
-        {'name': name},
-      );
+  _i2.Future<String> hello(String name) =>
+      caller.callServerEndpoint<String>('example', 'hello', {'name': name});
 }
 
 /// {@category Endpoint}
@@ -35,29 +32,16 @@ class EndpointTodo extends _i1.EndpointRef {
   String get name => 'todo';
 
   _i2.Future<List<_i3.Todo>> getTodos() =>
-      caller.callServerEndpoint<List<_i3.Todo>>(
-        'todo',
-        'getTodos',
-        {},
-      );
+      caller.callServerEndpoint<List<_i3.Todo>>('todo', 'getTodos', {});
 
-  _i2.Future<void> add(_i3.Todo todo) => caller.callServerEndpoint<void>(
-        'todo',
-        'add',
-        {'todo': todo},
-      );
+  _i2.Future<void> add(_i3.Todo todo) =>
+      caller.callServerEndpoint<void>('todo', 'add', {'todo': todo});
 
-  _i2.Future<void> update(_i3.Todo todo) => caller.callServerEndpoint<void>(
-        'todo',
-        'update',
-        {'todo': todo},
-      );
+  _i2.Future<void> update(_i3.Todo todo) =>
+      caller.callServerEndpoint<void>('todo', 'update', {'todo': todo});
 
-  _i2.Future<void> delete(int? id) => caller.callServerEndpoint<void>(
-        'todo',
-        'delete',
-        {'id': id},
-      );
+  _i2.Future<void> delete(int? id) =>
+      caller.callServerEndpoint<void>('todo', 'delete', {'id': id});
 }
 
 class Client extends _i1.ServerpodClient {
@@ -68,13 +52,13 @@ class Client extends _i1.ServerpodClient {
     Duration? streamingConnectionTimeout,
     Duration? connectionTimeout,
   }) : super(
-          host,
-          _i4.Protocol(),
-          securityContext: securityContext,
-          authenticationKeyManager: authenticationKeyManager,
-          streamingConnectionTimeout: streamingConnectionTimeout,
-          connectionTimeout: connectionTimeout,
-        ) {
+         host,
+         _i4.Protocol(),
+         securityContext: securityContext,
+         authenticationKeyManager: authenticationKeyManager,
+         streamingConnectionTimeout: streamingConnectionTimeout,
+         connectionTimeout: connectionTimeout,
+       ) {
     example = EndpointExample(this);
     todo = EndpointTodo(this);
   }
@@ -85,9 +69,9 @@ class Client extends _i1.ServerpodClient {
 
   @override
   Map<String, _i1.EndpointRef> get endpointRefLookup => {
-        'example': example,
-        'todo': todo,
-      };
+    'example': example,
+    'todo': todo,
+  };
 
   @override
   Map<String, _i1.ModuleEndpointCaller> get moduleLookup => {};

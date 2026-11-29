@@ -25,8 +25,9 @@ class DevicesInfo {
 
     try {
       return switch (defaultTargetPlatform) {
-        TargetPlatform.android =>
-          AndroidDevices(await deviceInfoPlugin.androidInfo),
+        TargetPlatform.android => AndroidDevices(
+          await deviceInfoPlugin.androidInfo,
+        ),
         TargetPlatform.iOS => IosDevices(await deviceInfoPlugin.iosInfo),
         _ => throw Exception(),
       };
