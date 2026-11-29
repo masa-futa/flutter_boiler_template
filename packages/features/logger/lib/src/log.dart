@@ -60,7 +60,10 @@ final class _EssLogger extends Logger {
   _EssLogger()
     : super(
         level: kReleaseMode ? Level.off : Level.trace,
-        printer: PrettyPrinter(methodCount: 8, printTime: true),
+        printer: PrettyPrinter(
+          methodCount: 8,
+          dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
+        ),
       );
 
   void verbose(dynamic message, [Map<String, String>? supplement]) {
