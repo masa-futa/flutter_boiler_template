@@ -153,6 +153,7 @@ jobs:
         if: steps.collect.outputs.plan == 'true'
         env:
           FLUTTER_SUPPRESS_ANALYTICS: "true"
+          ANALYZER_STATE_LOCATION_OVERRIDE: ${{ github.workspace }}/.flow/dart-server
         run: |
           sdk_cache="$(mise where flutter)/bin/cache"
           [[ -d "$sdk_cache" ]] || { echo "SDK のキャッシュが見つかりません: $sdk_cache" >&2; exit 1; }
@@ -172,6 +173,9 @@ jobs:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           # 利用状況の記録はホームに書くので、囲いの中では flutter が落ちる。送らない
           FLUTTER_SUPPRESS_ANALYTICS: "true"
+          # dart analyze は状態を ~/.dartServer に書くので、囲いの中では落ちる。作業フォルダの中に移す
+          # （.flow/ は .gitignore に入っているので、差分には入らない）
+          ANALYZER_STATE_LOCATION_OVERRIDE: ${{ github.workspace }}/.flow/dart-server
         with:
           # 囲いの中で書ける場所に、SDK のキャッシュだけを足す
           settings: |
