@@ -1,5 +1,5 @@
 ---
-title: "[初期セットアップ] 開発の決まりを調整する"
+title: "[初期セットアップ（任意）] 開発の決まりを調整する"
 labels: initialization, optional
 ---
 
