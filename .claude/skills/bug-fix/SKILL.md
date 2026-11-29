@@ -33,7 +33,7 @@ description: トリアージで「そのまま直せる」（ai-ready）にな�
 3. **失敗を確かめる**：書いたテストだけを実行し（パッケージのフォルダで `flutter test <テストのファイル>`）、**不具合が理由で**失敗することを確かめる。
    - 失敗しない（再現できない）ときは、**直さずに終わる**。結果は `not_reproduced`。
 4. **直す**：テストが通る最小の変更にとどめる。ついでの整理や、関係のない直しはしない。
-5. **確かめる**：`mise run analyze` と、変えたパッケージの `mise run test <パッケージのフォルダ>` を回す（CI と同じコマンド。例：`mise run test packages/features/todo`）。
+5. **確かめる**：`mise run format` で整形してから、`mise run analyze` と、変えたパッケージの `mise run test <パッケージのフォルダ>` を回す（CI と同じコマンド。例：`mise run test packages/features/todo`）。
    - 通らないときのやり直しは **3回まで**。超えたら結果は `failed`。
 6. **範囲を確かめる**：変えたファイルが、計画の範囲と [.github/flow/protected-paths.txt](../../../.github/flow/protected-paths.txt) に照らして問題ないか。
    - 計画より広げないと直せないと分かったら、**変更を残さずに終わる**。結果は `out_of_scope`。

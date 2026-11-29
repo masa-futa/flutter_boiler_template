@@ -1,6 +1,6 @@
 name: CI
 
-# レビューの3層のうち、機械の層。静的解析とテストを回す。分担は docs/review.md。
+# レビューの3層のうち、機械の層。整形の確認・静的解析・テストを回す。分担は docs/review.md。
 # 道具の版とコマンドは mise.toml が正本で、手元でも同じコマンド（mise run check）で回せる。
 #
 # ワークフローが作った PR では、このワークフローは自動で始まらない。
@@ -35,6 +35,9 @@ jobs:
 
       - name: Flutter と依存を用意する
         uses: ./.github/actions/setup-runtime
+
+      - name: 整形の確認
+        run: mise run format:check
 
       - name: 静的解析
         run: mise run analyze

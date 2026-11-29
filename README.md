@@ -7,14 +7,14 @@
 ```
 mise install          # Flutter を mise.toml の版で入れる
 mise run bootstrap    # 依存を取得し、コミットしていない生成物を作る
-mise run check        # 静的解析 → テスト（CI と同じ）
+mise run check        # 整形の確認 → 静的解析 → テスト（CI と同じ）
 ```
 
 | コマンド | すること |
 |---|---|
 | `mise run analyze` | 静的解析（CI と同じ） |
 | `mise run test` | テストのある全パッケージでテスト（CI と同じ）。`mise run test packages/features/todo` のように絞れる |
-| `mise run format` | 整形する |
+| `mise run format` | 整形する（CI は整形されているかを確かめる） |
 | `mise run gen` | コードを生成する |
 
 不具合の扱い方は [docs/bug-flow.md](docs/bug-flow.md)、レビューの進め方は [docs/review.md](docs/review.md) にあります。
