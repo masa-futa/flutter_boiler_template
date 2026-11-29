@@ -144,6 +144,24 @@ jobs:
           # 動かなければ、AI を起動する前にここで止める
           bwrap --ro-bind / / --unshare-pid true
 
+      # 囲いの中で書けるのは、作業フォルダと一時フォルダだけ。SDK は ~/.local/share/mise/ にあって書けないので、
+      # flutter が動くたびに書く bin/cache だけを許す（下の settings）。
+      # AI を起動する前に、書き込みとネットワークを同じように絞って、AI が使うタスクが動くかを確かめる。
+      # Claude Code の囲いそのものではないが、足りない許可はここで見つかる
+      - name: 囲いの中で、整形・解析・テストが動くかを確かめる
+        id: sandbox
+        if: steps.collect.outputs.plan == 'true'
+        env:
+          FLUTTER_SUPPRESS_ANALYTICS: "true"
+        run: |
+          sdk_cache="$(mise where flutter)/bin/cache"
+          [[ -d "$sdk_cache" ]] || { echo "SDK のキャッシュが見つかりません: $sdk_cache" >&2; exit 1; }
+          echo "sdk_cache=$sdk_cache" >> "$GITHUB_OUTPUT"
+          bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp \
+            --bind "$PWD" "$PWD" --bind "$sdk_cache" "$sdk_cache" \
+            --unshare-pid --unshare-net --setenv TMPDIR /tmp \
+            mise run check
+
       - name: 直す（AI）
         id: claude
         if: steps.collect.outputs.plan == 'true'
@@ -152,7 +170,12 @@ jobs:
           # AI が動かす flutter・dart は、AI が書いたコードを実行できる。
           # そのコマンドに、認証情報やトークンを環境変数として渡さない
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          # 利用状況の記録はホームに書くので、囲いの中では flutter が落ちる。送らない
+          FLUTTER_SUPPRESS_ANALYTICS: "true"
         with:
+          # 囲いの中で書ける場所に、SDK のキャッシュだけを足す
+          settings: |
+            {"sandbox":{"filesystem":{"allowWrite":["${{ steps.sandbox.outputs.sdk_cache }}"]}}}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
