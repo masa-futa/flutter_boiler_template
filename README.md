@@ -17,7 +17,18 @@ mise run check        # 静的解析 → テスト（CI と同じ）
 | `mise run format` | 整形する |
 | `mise run gen` | コードを生成する |
 
-不具合の扱い方は [docs/bug-flow.md](docs/bug-flow.md)、レビューの進め方は [docs/review.md](docs/review.md) にあります。
+# 開発の決まり
+
+| 文書 | 内容 |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | パッケージの分け方と依存の向き |
+| [docs/modeling.md](docs/modeling.md) | モデルの置き場所と書き方 |
+| [docs/testing.md](docs/testing.md) | テストの層と、どこまで書くか |
+| [docs/branch.md](docs/branch.md) | ブランチの名前と、main への入れ方 |
+| [docs/commit.md](docs/commit.md) | コミットメッセージの形 |
+| [docs/pr.md](docs/pr.md) | PR の書き方と、レビューが始まった後の決まり |
+| [docs/review.md](docs/review.md) | レビューの3層（機械・AI・人） |
+| [docs/bug-flow.md](docs/bug-flow.md) | 不具合の起票から修正・マージまで |
 
 # Set up
 ## Server
