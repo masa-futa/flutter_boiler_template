@@ -9,8 +9,6 @@ class LightColorScheme extends ColorScheme {
     required super.onSecondary,
     required super.error,
     required super.onError,
-    required super.background,
-    required super.onBackground,
     required super.surface,
     required super.onSurface,
     super.primaryContainer,
@@ -24,7 +22,7 @@ class LightColorScheme extends ColorScheme {
     super.errorContainer,
     super.onErrorContainer,
     super.outline,
-    super.surfaceVariant,
+    super.surfaceContainerHighest,
     super.onSurfaceVariant,
   });
 
@@ -45,8 +43,6 @@ class LightColorScheme extends ColorScheme {
       errorContainer: light.errorContainer,
       onError: light.onError,
       onErrorContainer: light.onErrorContainer,
-      background: light.background,
-      onBackground: light.onBackground,
       surface: light.surface,
       onSurface: light.onSurface,
       tertiary: light.tertiary,
@@ -54,7 +50,7 @@ class LightColorScheme extends ColorScheme {
       onTertiary: light.onTertiary,
       onTertiaryContainer: light.onTertiaryContainer,
       outline: light.outline,
-      surfaceVariant: light.surfaceVariant,
+      surfaceContainerHighest: light.surfaceContainerHighest,
       onSurfaceVariant: light.onSurfaceVariant,
     );
   }
@@ -77,12 +73,10 @@ class LightColorScheme extends ColorScheme {
     errorContainer: Color(0xffffdad6),
     onError: Color(0xffffffff),
     onErrorContainer: Color(0xff410002),
-    background: Color(0xfffffbff),
-    onBackground: Color(0xff201a17),
     surface: Color(0xfffffbff),
     onSurface: Color(0xff201a17),
     outline: Color(0xff84746a),
-    surfaceVariant: Color(0xfff4ded3),
+    surfaceContainerHighest: Color(0xfff4ded3),
     onSurfaceVariant: Color(0xff52443c),
   );
 }

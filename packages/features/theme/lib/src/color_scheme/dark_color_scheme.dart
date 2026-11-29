@@ -9,8 +9,6 @@ class DarkColorScheme extends ColorScheme {
     required super.onSecondary,
     required super.error,
     required super.onError,
-    required super.background,
-    required super.onBackground,
     required super.surface,
     required super.onSurface,
     super.primaryContainer,
@@ -24,7 +22,7 @@ class DarkColorScheme extends ColorScheme {
     super.errorContainer,
     super.onErrorContainer,
     super.outline,
-    super.surfaceVariant,
+    super.surfaceContainerHighest,
     super.onSurfaceVariant,
   });
 
@@ -45,8 +43,6 @@ class DarkColorScheme extends ColorScheme {
       errorContainer: dark.errorContainer,
       onError: dark.onError,
       onErrorContainer: dark.onErrorContainer,
-      background: dark.background,
-      onBackground: dark.onBackground,
       surface: dark.surface,
       onSurface: dark.onSurface,
       tertiary: dark.tertiary,
@@ -54,7 +50,7 @@ class DarkColorScheme extends ColorScheme {
       onTertiary: dark.onTertiary,
       onTertiaryContainer: dark.onTertiaryContainer,
       outline: dark.outline,
-      surfaceVariant: dark.surfaceVariant,
+      surfaceContainerHighest: dark.surfaceContainerHighest,
       onSurfaceVariant: dark.onSurfaceVariant,
     );
   }
@@ -77,12 +73,10 @@ class DarkColorScheme extends ColorScheme {
     errorContainer: Color(0xff93000a),
     onError: Color(0xff690005),
     onErrorContainer: Color(0xffffdad6),
-    background: Color(0xff201a17),
-    onBackground: Color(0xffece0da),
     surface: Color(0xff201a17),
     onSurface: Color(0xffece0da),
     outline: Color(0xff9f8d83),
-    surfaceVariant: Color(0xff52443c),
+    surfaceContainerHighest: Color(0xff52443c),
     onSurfaceVariant: Color(0xffd7c3b8),
   );
 }

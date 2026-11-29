@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 /// AppBar Theme
 class AppBarThemeData extends AppBarTheme {
   AppBarThemeData._({
-    required super.color,
     required super.foregroundColor,
     required super.backgroundColor,
     required super.centerTitle,
@@ -12,7 +11,6 @@ class AppBarThemeData extends AppBarTheme {
   });
 
   factory AppBarThemeData.light() => AppBarThemeData._(
-    color: Colors.white,
     foregroundColor: Colors.white,
     backgroundColor: Colors.black,
     centerTitle: true,
@@ -26,7 +24,6 @@ class AppBarThemeData extends AppBarTheme {
   );
 
   factory AppBarThemeData.dark() => AppBarThemeData._(
-    color: Colors.black,
     foregroundColor: Colors.black,
     backgroundColor: Colors.white,
     centerTitle: true,
