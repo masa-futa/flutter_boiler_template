@@ -27,7 +27,9 @@ ran=0
 for package in "${packages[@]}"; do
   [[ -d "$package/test" ]] || continue
   echo "::group::flutter test（$package）"
-  if (cd "$package" && flutter test); then
+  # --no-pub：依存は bootstrap で取ってある。付けないと、パッケージごとに pub.dev へ取りに行き、
+  # ネットワークを絞った AI の囲いの中では失敗する
+  if (cd "$package" && flutter test --no-pub); then
     :
   else
     failed+=("$package")
