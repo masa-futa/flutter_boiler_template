@@ -30,26 +30,22 @@ class TodoList extends _$TodoList {
   }
 
   void changedTodo({required int id, required bool isDeleted}) {
-    final todos = state.requireValue.map(
-      (e) {
-        if (e.id == id) {
-          return e.copyWith(isDeleted: isDeleted);
-        }
-        return e;
-      },
-    ).toList();
+    final todos = state.requireValue.map((e) {
+      if (e.id == id) {
+        return e.copyWith(isDeleted: isDeleted);
+      }
+      return e;
+    }).toList();
     state = AsyncData(todos);
   }
 
   Future<void> deleteTodo() async {
     await Future.wait(
-      state.requireValue.map(
-        (e) async {
-          if (e.isDeleted) {
-            await ref.read(todoRepositoryProvider).deleteTodo(id: e.id!);
-          }
-        },
-      ),
+      state.requireValue.map((e) async {
+        if (e.isDeleted) {
+          await ref.read(todoRepositoryProvider).deleteTodo(id: e.id!);
+        }
+      }),
     );
     final todos = await getTodos();
     state = AsyncData(todos);

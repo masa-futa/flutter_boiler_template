@@ -9,7 +9,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: TodoListTile(
-          todo: TodoItem(id: 1, title: 'title', message: 'message', done: false),
+          todo: TodoItem(
+            id: 1,
+            title: 'title',
+            message: 'message',
+            done: false,
+          ),
           isShowDeleteButton: false,
           onChanged: (value) {},
           onTap: () => tapped = true,
@@ -27,14 +32,20 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('shows a checkbox and reports changes in delete mode',
-      (tester) async {
+  testWidgets('shows a checkbox and reports changes in delete mode', (
+    tester,
+  ) async {
     bool? changedValue;
 
     await tester.pumpWidget(
       MaterialApp(
         home: TodoListTile(
-          todo: TodoItem(id: 1, title: 'title', message: 'message', done: false),
+          todo: TodoItem(
+            id: 1,
+            title: 'title',
+            message: 'message',
+            done: false,
+          ),
           isShowDeleteButton: true,
           onChanged: (value) => changedValue = value,
           onTap: () {},

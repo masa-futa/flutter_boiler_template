@@ -18,9 +18,7 @@ class HomeScreen extends HookConsumerWidget {
     final isShowDeleteButton = useState(false);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ホーム'),
-      ),
+      appBar: AppBar(title: const Text('ホーム')),
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -39,60 +37,61 @@ class HomeScreen extends HookConsumerWidget {
               ref.invalidate(todoListProvider);
             },
             icon: const Icon(Icons.add),
-          )
+          ),
         ],
       ),
       body: switch (ref.watch(todoListProvider)) {
         AsyncError(:final error) => ErrorView(message: error.toString()),
-        AsyncData(:final value) => value.isEmpty
-            ? const Center(child: Text('There is no todo list'))
-            : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) => TodoListTile(
-                          todo: value[index],
-                          isShowDeleteButton: isShowDeleteButton.value,
-                          onChanged: (isChanged) {
-                            ref.read(todoListProvider.notifier).changedTodo(
-                                  id: value[index].id!,
-                                  isDeleted: isChanged,
-                                );
-                          },
-                          onTap: () {
-                            AppRouter.push(
-                              context,
-                              TodoDetailScreen.name,
-                              {
+        AsyncData(:final value) =>
+          value.isEmpty
+              ? const Center(child: Text('There is no todo list'))
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (context, index) => TodoListTile(
+                            todo: value[index],
+                            isShowDeleteButton: isShowDeleteButton.value,
+                            onChanged: (isChanged) {
+                              ref
+                                  .read(todoListProvider.notifier)
+                                  .changedTodo(
+                                    id: value[index].id!,
+                                    isDeleted: isChanged,
+                                  );
+                            },
+                            onTap: () {
+                              AppRouter.push(context, TodoDetailScreen.name, {
                                 'title': value[index].title,
                                 'message': value[index].message,
                                 'isDone': '${value[index].done}',
-                              },
-                            );
-                          },
+                              });
+                            },
+                          ),
+                          itemCount: value.length,
                         ),
-                        itemCount: value.length,
-                      ),
-                      if (isShowDeleteButton.value)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            ElevatedButton(
-                              onPressed: () {
-                                ref.read(todoListProvider.notifier).deleteTodo();
-                              },
-                              child: const Text('削除'),
-                            ),
-                          ],
-                        ),
-                    ],
+                        if (isShowDeleteButton.value)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              ElevatedButton(
+                                onPressed: () {
+                                  ref
+                                      .read(todoListProvider.notifier)
+                                      .deleteTodo();
+                                },
+                                child: const Text('削除'),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
         _ => const LoadingView(),
       },
     );

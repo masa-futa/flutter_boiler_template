@@ -58,10 +58,10 @@ final class Log {
 /// Logger拡張クラス
 final class _EssLogger extends Logger {
   _EssLogger()
-      : super(
-          level: kReleaseMode ? Level.off : Level.trace,
-          printer: PrettyPrinter(methodCount: 8, printTime: true),
-        );
+    : super(
+        level: kReleaseMode ? Level.off : Level.trace,
+        printer: PrettyPrinter(methodCount: 8, printTime: true),
+      );
 
   void verbose(dynamic message, [Map<String, String>? supplement]) {
     final day = DateFormat.yMEd().format(DateTime.now());

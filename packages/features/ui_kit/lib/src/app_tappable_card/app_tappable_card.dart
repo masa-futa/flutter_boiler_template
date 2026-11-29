@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTappableCard extends StatelessWidget {
-  const AppTappableCard({
-    super.key,
-    required this.child,
-    required this.onTap,
-  });
+  const AppTappableCard({super.key, required this.child, required this.onTap});
 
   final Widget child;
   final VoidCallback onTap;

@@ -18,9 +18,7 @@ class AddTodoScreen extends HookConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('追加'),
-      ),
+      appBar: AppBar(title: const Text('追加')),
       body: TodoForm(
         onTitleChanged: (value) {
           titleText.value = value;

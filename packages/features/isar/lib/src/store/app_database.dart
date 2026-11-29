@@ -9,15 +9,12 @@ class AppDatabase {
   /// 初期化処理
   Future<void> init() async {
     final dir = await getApplicationDocumentsDirectory();
-    isar ??= await Isar.open(
-      [
-        // 生成したDataのSchemeをこちらに定義
-        SampleDataSchema,
-        // Entityも同等にSchemeを定義しないと、Listの追加が実施できないため定義
-        SampleEntitySchema,
-      ],
-      directory: dir.path,
-    );
+    isar ??= await Isar.open([
+      // 生成したDataのSchemeをこちらに定義
+      SampleDataSchema,
+      // Entityも同等にSchemeを定義しないと、Listの追加が実施できないため定義
+      SampleEntitySchema,
+    ], directory: dir.path);
   }
 
   Future<void> putSampleData(
@@ -38,8 +35,11 @@ class AppDatabase {
 
   Future<SampleData?> getSampleData(int id) async {
     // [id]を使用してフィルタリング
-    final data =
-        await isar!.sampleDatas.where().filter().idEqualTo(id).findFirst();
+    final data = await isar!.sampleDatas
+        .where()
+        .filter()
+        .idEqualTo(id)
+        .findFirst();
     if (data == null) {
       return null;
     }
