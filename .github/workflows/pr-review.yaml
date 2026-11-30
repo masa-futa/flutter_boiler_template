@@ -3,7 +3,7 @@ name: PR Review
 # PR を AI がレビューする。レビューの3層（機械・AI・人）の分担は docs/review.md。
 #
 # 役割の分け方：
-#   judge … AI が差分を読んで指摘を出す。読む権限だけ。使える道具は Read・Grep・Glob だけ。
+#   judge … AI が差分を読んで指摘を出す。読む権限だけ。Bash と編集は禁止し、読めるのは作業フォルダだけ。
 #   apply … 決まった手順が、レビューを投稿し、結果（ai-review）をコミットに付ける。AI は動かない。
 #
 # 周の進め方：
@@ -181,9 +181,11 @@ jobs:
             - 指摘の `line` は、変更後のファイルの行番号です（差分のファイルの中の行番号ではありません）。
             - `.claude/`・`CLAUDE.md`・`.mcp.json` などは、既定のブランチの版に戻してあります。PR での変更は `pr.diff` で読んでください。
             - ファイルは変えないでください。結果は、決められた JSON の形で返してください。
+          # Read などを名前だけで許すと、作業フォルダの外も読める。作業フォルダの中は、許可がなくても読める
           claude_args: |
             --permission-mode default
-            --allowedTools "Read,Grep,Glob"
+            --strict-mcp-config
+            --disallowedTools "Bash,Edit,Write,NotebookEdit,Read(//proc/**),Read(/.git/**),Read(/${{ runner.temp }}/**)"
             --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["must","should","nit"]},"path":{"type":"string"},"line":{"type":"integer"},"body":{"type":"string"},"basis":{"type":"string"}},"required":["severity","path","body","basis"]}},"previous":{"type":"array","items":{"type":"object","properties":{"summary":{"type":"string"},"status":{"type":"string","enum":["resolved","unresolved"]}},"required":["summary","status"]}},"for_human":{"type":"array","items":{"type":"string"}},"review_level":{"type":"string"}},"required":["findings","previous","for_human","review_level"]}'
 
   apply:
