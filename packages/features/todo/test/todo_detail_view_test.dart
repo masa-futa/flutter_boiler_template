@@ -27,4 +27,25 @@ void main() {
 
     expect(find.text('未完了'), findsOneWidget);
   });
+
+  testWidgets('scrolls to the end when the message is long', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final message = List.generate(100, (i) => 'line $i').join('\n');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodoDetailView(title: 'title', message: message, isDone: false),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('未完了'), 200);
+    expect(find.text('未完了'), findsOneWidget);
+  });
 }
