@@ -4,7 +4,7 @@
 
 不具合は、入口がどこでも**同じ形の Issue に揃え**、そこから先は1本の流れで扱う。
 
-- **起票**は人または AI、**トリアージ**は AI、**修正から PR の作成まで**は AI が承認なしで進める
+- **起票**は人または AI、**トリアージ**は AI、**修正から PR の作成まで**は AI が承認なしで進める（外の人の Issue は、トリアージと修正のどちらも人が始める）
 - **main に入れるかどうかは人が決める**
 - AI が動くジョブには読む権限しか渡さず、書き込み（コメント・ラベル・コミット・PR）は決まった手順のジョブが行う
 
@@ -21,7 +21,8 @@ flowchart TD
   C -->|人の判断が要る| H[needs-human]
   H -->|人が方針を決めて ai-ready を付ける| R
   C -->|そのまま直せる| R[ai-ready]
-  R --> F[修正（AI）：再現テスト → 直す]
+  R -->|外の人の Issue は、人が始める| F[修正（AI）：再現テスト → 直す]
+  R -->|関係者の Issue| F
   F -->|再現できない・範囲を超える| H
   F --> P[PR]
   P --> V[レビューの3層：機械・AI・人]
@@ -35,7 +36,7 @@ flowchart TD
 | 起票 | 人 または AI | なし | [不具合の報告のテンプレート](../.github/ISSUE_TEMPLATE/bug_report.yml)。`bug` と `triage` が付く |
 | トリアージ | AI | なし | [bug-triage.yaml](../.github/workflows/bug-triage.yaml) と [bug-triage スキル](../.claude/skills/bug-triage/SKILL.md) |
 | 着手の判断 | AI が仕分け、人は必要なときだけ | 条件つき | 下の「そのまま直せる条件」 |
-| 修正〜PR の作成 | AI | なし | [bug-fix.yaml](../.github/workflows/bug-fix.yaml) と [bug-fix スキル](../.claude/skills/bug-fix/SKILL.md) |
+| 修正〜PR の作成 | AI | なし（外の人の Issue は、人が始める） | [bug-fix.yaml](../.github/workflows/bug-fix.yaml) と [bug-fix スキル](../.claude/skills/bug-fix/SKILL.md) |
 | レビュー | 機械・AI・人 | 人が決める | [review.md](review.md) |
 | マージ・クローズ | 人 | あり | PR の `Closes #番号` で、マージすると Issue も閉じる |
 | 配布 | プロダクトの方針 | — | このテンプレートでは自動にしていない |
@@ -50,7 +51,7 @@ flowchart TD
 | 状態 | `triage` | Issue テンプレート | トリアージ待ち |
 | 状態 | `needs-info` | トリアージ | 再現できない・情報が足りない。追記されたら再トリアージする |
 | 状態 | `needs-human` | トリアージ・修正 | 人の判断が要る |
-| 状態 | `ai-ready` | トリアージ または 人 | そのまま直せる。このラベルで修正が始まる |
+| 状態 | `ai-ready` | トリアージ または 人 | そのまま直せる。修正が始まる（外の人の Issue にトリアージが付けたときは、人が始めるまで待つ） |
 | 状態 | `in-progress` | 修正 | AI が着手した |
 | 優先度 | `priority:high`・`priority:medium`・`priority:low` | トリアージ | 重大度 × 起きる頻度 |
 | PR | `ui-change` | 修正 | 見た目が変わる。PR の「人が見るところ」を必ず書く |
@@ -103,15 +104,16 @@ PR の本文の形は [PR のテンプレート](../.github/PULL_REQUEST_TEMPLAT
 - **書き込みは決まった手順が行う**：コメント・ラベル・コミット・push・PR の作成は、AI が動かないジョブが行う
 - **AI はマージできない**：main はブランチ保護で守る
 - **修正のジョブはコードを動かす**：`flutter test` などは、AI が書いたコードを実行する。このジョブに渡す GitHub の権限は読むだけにし、AI が動かすコマンドは囲い（サンドボックス）の中で動かす。書けるのは作業フォルダ・一時フォルダ・SDK の `bin/cache` だけで（`.git` は書けない）、認証情報の環境変数は名前を挙げて消す（`bug-fix.yaml` の `sandbox.credentials`。認証情報が増えたら足す）。それでも、外から来た文章に操られて情報を持ち出されるおそれは、なくせてはいない
-- **外の人の Issue では自動で始まらない**：自動で始めるのは、リポジトリの関係者（OWNER・MEMBER・COLLABORATOR）が書いた Issue とコメントだけ。外の人の報告は、メンバーが内容を確かめてから、Actions の「Bug Triage」を番号を入れて実行する
+- **外の人の Issue では自動で始まらない**：自動で始めるのは、リポジトリの関係者（OWNER・MEMBER・COLLABORATOR）が書いた Issue とコメントだけ。外の人の報告は、メンバーが内容を確かめてから、Actions の「Bug Triage」を番号を入れて実行する。それで `ai-ready` になっても修正は始まらないので、直させるときは、もう一度内容を確かめてから「Bug Fix」を番号を入れて実行する
 
 ## 手で動かすとき
 
 | したいこと | やり方 |
 |---|---|
 | もう一度トリアージする | Issue に `triage` を付ける。または Actions の「Bug Triage」を番号を入れて実行する |
+| 外の人の Issue を AI に直させる | `ai-ready` になった後、内容を確かめてから、Actions の「Bug Fix」を番号を入れて実行する |
 | 人が方針を決めた後に AI に直させる | Issue に、どの選択肢で進めるかをコメントしてから、`ai-ready` を付ける。関係者（OWNER・MEMBER・COLLABORATOR）のコメントだけが、方針の決定として AI に渡る。コメントがないと、修正は始まらずに `needs-human` に戻る |
-| 人が方針を決めた後に、もう一度トリアージさせる | Issue に方針をコメントしてから、`triage` を付ける。関係者の決定を踏まえて判定し直し、条件を満たせば `ai-ready` になって修正が始まる |
+| 人が方針を決めた後に、もう一度トリアージさせる | Issue に方針をコメントしてから、`triage` を付ける。関係者の決定を踏まえて判定し直し、条件を満たせば `ai-ready` になる。関係者の Issue なら修正が始まる |
 | AI に任せず自分で直す | 状態のラベルをはずして、ふつうに PR を作る（レビューの3層は同じように通る） |
 | 手元で同じ判定をさせる | Claude Code で `/bug-triage <番号>`・`/bug-fix <番号>`・`/pr-review <番号>` |
 

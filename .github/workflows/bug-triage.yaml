@@ -187,10 +187,23 @@ jobs:
               ;;
           esac
 
-      # ワークフローが付けたラベルでは、ほかのワークフローは始まらない。修正は直接呼ぶ
+      # ワークフローが付けたラベルでは、ほかのワークフローは始まらない。修正は直接呼ぶ。
+      # 自動で始めるのは、リポジトリの関係者が書いた Issue だけ。外の人の Issue は、人が手で始める
+      # （修正のジョブは AI が書いたコードを動かすので、その前に人がもう一度見る）
       - name: 修正を始める
         if: steps.verdict.outputs.verdict == 'ai-ready'
-        run: gh workflow run bug-fix.yaml -f "issue_number=$ISSUE_NUMBER"
+        run: |
+          association="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" --jq '.author_association')"
+          case "$association" in
+            OWNER | MEMBER | COLLABORATOR)
+              gh workflow run bug-fix.yaml -f "issue_number=$ISSUE_NUMBER"
+              ;;
+            *)
+              echo "関係者の Issue ではないので、修正は自動で始めません: $association"
+              printf 'リポジトリの関係者の Issue ではないため、修正は自動で始めませんでした。内容を確かめたうえで直させるときは、Actions の「Bug Fix」を番号 %s を入れて実行してください。\n' "$ISSUE_NUMBER" > "$RUNNER_TEMP/fix-wait.md"
+              .github/scripts/upsert-comment.sh "$ISSUE_NUMBER" "fix-wait:v1" "$RUNNER_TEMP/fix-wait.md"
+              ;;
+          esac
 
   fallback:
     needs: [judge, apply]

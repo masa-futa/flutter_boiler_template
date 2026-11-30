@@ -211,6 +211,8 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
+          # トリアージのワークフロー（bot）が、関係者の Issue の修正を直接呼ぶ。このリポジトリのワークフローだけを許す
+          allowed_bots: github-actions
           prompt: |
             `.claude/skills/bug-fix/SKILL.md` を読み、その手順どおりに、不具合を1つ直してください。
 
