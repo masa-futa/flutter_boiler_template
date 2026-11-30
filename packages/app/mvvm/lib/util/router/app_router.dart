@@ -30,11 +30,9 @@ final GoRouter _router = GoRouter(
           path: TodoDetailScreen.path,
           name: TodoDetailScreen.name,
           builder: (BuildContext context, GoRouterState state) {
-            final title = state.uri.queryParameters['title']! as String? ?? '';
-            final message =
-                state.uri.queryParameters['message']! as String? ?? '';
-            final isDone =
-                state.uri.queryParameters['isDone']! as String? ?? 'false';
+            final title = state.uri.queryParameters['title'] ?? '';
+            final message = state.uri.queryParameters['message'] ?? '';
+            final isDone = state.uri.queryParameters['isDone'] ?? 'false';
             return TodoDetailScreen(
               title: title,
               message: message,
