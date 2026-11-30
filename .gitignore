@@ -26,6 +26,7 @@ migrate_working_dir/
 **/doc/api/
 .dart_tool/
 build/
+.flutter-plugins-dependencies
 
 # environment
 packages/features/environment/.env
