@@ -38,7 +38,7 @@ flowchart TD
 | 着手の判断 | AI が仕分け、人は必要なときだけ | 条件つき | 下の「そのまま直せる条件」 |
 | 修正〜PR の作成 | AI | なし（外の人の Issue は、人が始める） | [bug-fix.yaml](../.github/workflows/bug-fix.yaml) と [bug-fix スキル](../.claude/skills/bug-fix/SKILL.md) |
 | レビュー | 機械・AI・人 | 人が決める | [review.md](review.md) |
-| マージ・クローズ | 人 | あり | PR の `Closes #番号` で、マージすると Issue も閉じる |
+| マージ・クローズ | 人 | あり | PR の `Closes #番号` で、マージすると Issue も閉じる。閉じたら状態のラベルを外す |
 | 配布 | プロダクトの方針 | — | このテンプレートでは自動にしていない |
 
 ## ラベル
@@ -56,7 +56,7 @@ flowchart TD
 | 優先度 | `priority:high`・`priority:medium`・`priority:low` | トリアージ | 重大度 × 起きる頻度 |
 | PR | `ui-change` | 修正 | 見た目が変わる。PR の「人が見るところ」を必ず書く |
 
-状態のラベルは、1つの Issue にいつも1つだけ付く。付け替えは [set-state-label.sh](../.github/scripts/set-state-label.sh) が行う。
+状態のラベルは、1つの開いている Issue にいつも1つだけ付く。付け替えは [set-state-label.sh](../.github/scripts/set-state-label.sh) が行う。Issue が閉じたら、[bug-close.yaml](../.github/workflows/bug-close.yaml) が状態のラベルを外す（優先度は残す）。開き直したときは、`triage` を付けるとトリアージからやり直せる。
 
 優先度の意味：
 

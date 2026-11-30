@@ -1,0 +1,38 @@
+name: Bug Close
+
+# 閉じた不具合の Issue から、状態のラベルを外す。流れの全体は docs/bug-flow.md。
+# AI は動かない。閉じるきっかけは、PR のマージ（Closes #番号）か、人の操作。
+# トリアージが閉じるときは、トリアージ自身が外す（ワークフローの操作では、ほかのワークフローは始まらない）。
+
+on:
+  issues:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  clear:
+    if: contains(github.event.issue.labels.*.name, 'bug')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      # 閉じた直後に開き直されていたら、付いているラベルを残す
+      - name: 状態のラベルを外す
+        run: |
+          state="$(gh issue view "$ISSUE_NUMBER" --json state --jq '.state')"
+          if [[ "$state" != "CLOSED" ]]; then
+            echo "閉じていないので、何もしません"
+            exit 0
+          fi
+          .github/scripts/set-state-label.sh "$ISSUE_NUMBER" none
