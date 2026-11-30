@@ -42,8 +42,9 @@ class TodoList extends _$TodoList {
   Future<void> deleteTodo() async {
     await Future.wait(
       state.requireValue.map((e) async {
-        if (e.isDeleted) {
-          await ref.read(todoRepositoryProvider).deleteTodo(id: e.id!);
+        final id = e.id;
+        if (e.isDeleted && id != null) {
+          await ref.read(todoRepositoryProvider).deleteTodo(id: id);
         }
       }),
     );
