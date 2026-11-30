@@ -6,6 +6,16 @@
 # 自動化そのもの
 .github/*
 .claude/*
+*/.claude/*
+# AI が起動するときに、設定や指示として読み込むファイル
+.mcp.json
+*/.mcp.json
+.claude.json
+*/.claude.json
+CLAUDE.md
+*/CLAUDE.md
+CLAUDE.local.md
+*/CLAUDE.local.md
 # CI と AI が動かすコマンドの定義。mise が設定として読む場所を、全部ふさぐ
 mise.toml
 .mise.toml
