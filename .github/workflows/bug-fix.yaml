@@ -166,18 +166,20 @@ jobs:
       # - failIfUnavailable / allowUnsandboxedCommands：囲いがないとき・囲いを外した再実行では動かさない
       # - allowWrite：flutter が書く bin/cache だけを足す
       # - denyWrite：.git を書けなくする（.git/commondir などを書かれると、後の git が別の設定を読む）
+      # - denyRead：action は GitHub のトークンをリモートの URL に入れて .git/config に書くので、読ませない。
+      #   RUNNER_TEMP には、控えや実行の記録がある
       # - credentials：環境変数を名前で消す。ここに挙げた名前だけに効くので、認証情報が増えたら足す
       - name: 囲いの設定を作る
         id: settings
         if: steps.collect.outputs.plan == 'true'
         run: |
-          json="$(jq -nc --arg cache "$(mise where flutter)/bin/cache" --arg git "$GITHUB_WORKSPACE/.git" '
+          json="$(jq -nc --arg cache "$(mise where flutter)/bin/cache" --arg git "$GITHUB_WORKSPACE/.git" --arg temp "$RUNNER_TEMP" '
             {sandbox: {
               enabled: true,
               failIfUnavailable: true,
               allowUnsandboxedCommands: false,
               autoAllowBashIfSandboxed: false,
-              filesystem: {allowWrite: [$cache], denyWrite: [$git]},
+              filesystem: {allowWrite: [$cache], denyWrite: [$git], denyRead: [($git + "/config"), $temp]},
               credentials: {envVars: ([
                 "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_MESSAGING_TOKEN",
                 "GITHUB_TOKEN", "GH_TOKEN", "OVERRIDE_GITHUB_TOKEN", "DEFAULT_WORKFLOW_TOKEN",
@@ -222,7 +224,7 @@ jobs:
           claude_args: |
             --permission-mode acceptEdits
             --allowedTools "Bash(mise run:*),Bash(flutter:*),Bash(dart:*)"
-            --disallowedTools "Bash(git commit:*),Bash(git push:*),Bash(gh:*),Edit(/.git/**),Read(//proc/**),Read(/${{ runner.temp }}/**),Edit(/${{ runner.temp }}/**)"
+            --disallowedTools "Bash(git commit:*),Bash(git push:*),Bash(gh:*),Edit(/.git/**),Read(/.git/**),Read(//proc/**),Read(/${{ runner.temp }}/**),Edit(/${{ runner.temp }}/**)"
             --json-schema '{"type":"object","properties":{"result":{"type":"string","enum":["fixed","not_reproduced","out_of_scope","failed"]},"summary":{"type":"string"},"pr_title":{"type":"string"},"pr_body":{"type":"string"},"ui_change":{"type":"boolean"}},"required":["result","summary","ui_change"]}'
 
       # ここから後のステップは囲いの外で動く。AI が触れた .git は使わず、控えに置き換える。
