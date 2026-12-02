@@ -50,6 +50,7 @@ jobs:
       issues: read
     outputs:
       sha: ${{ steps.collect.outputs.sha }}
+      from_sha: ${{ steps.collect.outputs.from_sha }}
       automation: ${{ steps.collect.outputs.automation }}
       round: ${{ steps.collect.outputs.round }}
       stopped: ${{ steps.collect.outputs.stopped }}
@@ -75,7 +76,7 @@ jobs:
           # PR の中に .flow があっても使わない
           rm -rf .flow
           mkdir -p .flow
-          gh pr view "$PR_NUMBER" --json number,title,body,labels,files,headRefName,headRefOid,closingIssuesReferences > .flow/pr.json
+          gh pr view "$PR_NUMBER" --json number,title,body,labels,files,headRefName,headRefOid,baseRefOid,closingIssuesReferences > .flow/pr.json
           gh pr diff "$PR_NUMBER" > .flow/pr.diff
           sha="$(jq -r '.headRefOid' .flow/pr.json)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -137,6 +138,12 @@ jobs:
 
           jq -n --argjson round "$round" --arg mode "$mode" '{round: $round, mode: $mode}' > .flow/review-context.json
           echo "round=$round" >> "$GITHUB_OUTPUT"
+          # 投稿に書く、見た範囲の始まり。1周目は PR の元のブランチの先頭、2周目からは前の周のコミット
+          if [[ "$mode" == "followup" ]]; then
+            echo "from_sha=$last_sha" >> "$GITHUB_OUTPUT"
+          else
+            echo "from_sha=$(jq -r '.baseRefOid' .flow/pr.json)" >> "$GITHUB_OUTPUT"
+          fi
           echo "stopped=$stopped" >> "$GITHUB_OUTPUT"
           echo "$round 周目（$mode）、必ず直すが続いた周: $streak"
 
@@ -186,7 +193,7 @@ jobs:
             --permission-mode default
             --strict-mcp-config
             --disallowedTools "Bash,Edit,Write,NotebookEdit,Read(//proc/**),Read(/.git/**),Read(/${{ runner.temp }}/**)"
-            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["must","should","nit"]},"path":{"type":"string"},"line":{"type":"integer"},"body":{"type":"string"},"basis":{"type":"string"}},"required":["severity","path","body","basis"]}},"previous":{"type":"array","items":{"type":"object","properties":{"summary":{"type":"string"},"status":{"type":"string","enum":["resolved","unresolved"]}},"required":["summary","status"]}},"for_human":{"type":"array","items":{"type":"string"}},"review_level":{"type":"string"}},"required":["findings","previous","for_human","review_level"]}'
+            --json-schema '{"type":"object","properties":{"premise":{"type":"string"},"categories":{"type":"array","items":{"type":"object","properties":{"category":{"type":"integer","minimum":1,"maximum":7},"status":{"type":"string","enum":["checked","unverified"]},"note":{"type":"string"}},"required":["category","status","note"]}},"findings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^R[0-9]+$"},"category":{"type":"integer","minimum":1,"maximum":7},"severity":{"type":"string","enum":["must","should","nit","ask"]},"path":{"type":"string"},"line":{"type":"integer"},"body":{"type":"string"},"fix":{"type":"string"},"basis":{"type":"string"}},"required":["id","category","severity","path","body","basis"]}},"previous":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"summary":{"type":"string"},"status":{"type":"string","enum":["resolved","unresolved"]}},"required":["id","summary","status"]}},"out_of_scope":{"type":"array","items":{"type":"string"}},"for_human":{"type":"array","items":{"type":"string"}},"review_level":{"type":"string"}},"required":["premise","categories","findings","previous","out_of_scope","for_human","review_level"]}'
 
   apply:
     needs: judge
@@ -200,6 +207,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RESULT: ${{ needs.judge.outputs.result }}
       SHA: ${{ needs.judge.outputs.sha }}
+      FROM_SHA: ${{ needs.judge.outputs.from_sha }}
       ROUND: ${{ needs.judge.outputs.round }}
       AUTOMATION: ${{ needs.judge.outputs.automation }}
       STOPPED: ${{ needs.judge.outputs.stopped }}
