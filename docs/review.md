@@ -65,14 +65,14 @@ PR が開いたとき・更新されたときに、[pr-review.yaml](../.github/w
 | 画面 | 画面が、データソースや HTTP のクライアントを直接使っていない | [architecture.md](architecture.md) の責務分離 |
 | 例外 | 外の例外を、取ってきた層で捕まえて扱える形にしている。握りつぶして、画面に何も出ない形にしていない | 差分と周りのコード |
 | 変換 | API のレスポンスからモデルへの変換が、データを取ってくる側（Repository）に閉じている | 差分と周りのコード |
-| 部品の選択 | 遷移は go_router、状態は Riverpod と hooks、余白は `Gap`。決めたもの以外のパッケージを持ち込んでいない（新しい依存は「人に見てほしいこと」に書く） | [architecture.md](architecture.md) の実装規約、各 `pubspec.yaml` |
+| 部品の選択 | `Row`・`Column` の中の余白は `Gap`。`app` の状態管理と遷移は、`app` ごとに違ってよい（その `app` の `pubspec.yaml` にあるものを使い、ほかの `app` のものを持ち込まない）。新しい依存は「人に見てほしいこと」に書く | [architecture.md](architecture.md) の実装規約と責務分離、各 `pubspec.yaml` |
 
 #### 規約と実装の質
 
 | 観点 | 見ること |
 |---|---|
 | 命名 | ファイル名が `snake_case`。画面・部品のファイル名が、今の命名（`<機能>_screen.dart`・`<部品>_view.dart` など）に沿っている |
-| Riverpod | Provider をコード生成（`@riverpod`）で定義している。`build` の中の監視は `ref.watch`、イベントの処理では `ref.read` |
+| Riverpod | Riverpod を使うところ（`features` と、Riverpod を選んだ `app`）では、Provider をコード生成（`@riverpod`）で定義している。`build` の中の監視は `ref.watch`、イベントの処理では `ref.read` |
 | 状態の置き場所 | 画面の中だけの状態（フォーム・タブ・Controller）は、hooks か StatefulWidget のローカルな状態にある。Provider にあるのは、画面をまたぐ状態と、外から入る状態だけ。`useEffect` の依存が正しい（無限ループ・リーク・不要な再実行がない） |
 | 生成物 | Riverpod・Freezed・多言語化（slang）・アセット（flutter_gen）・DB（isar）など、生成の対象を変えたら、生成物（`*.g.dart` など）も更新してコミットしている |
 | Dart | `!` を使っていない。`build` に業務の処理・副作用がない |
