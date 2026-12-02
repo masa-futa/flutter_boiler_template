@@ -109,7 +109,10 @@ void main() {
       final updated = todo.copyWith(isDeleted: true);
 
       expect(updated.isDeleted, isTrue);
+      expect(updated.id, todo.id);
       expect(updated.title, todo.title);
+      expect(updated.message, todo.message);
+      expect(updated.done, todo.done);
     });
   });
 }
